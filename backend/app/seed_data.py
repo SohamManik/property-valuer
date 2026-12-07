@@ -23,6 +23,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. R. K. Sharma",
             inspection_date=today - timedelta(days=5),
             due_date=today + timedelta(days=3),
+            documents_inspected="Registered Sale Deed, Approved Building Plan, Municipal Tax Receipt",
             remarks="Two-storey RCC residence in an established residential colony. Physical inspection completed; title chain and approved plan verified.",
             property=PropertyCreate(
                 address="Plot 42, Lane 3, Vaishali Nagar",
@@ -54,6 +55,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. A. Kulkarni",
             inspection_date=today - timedelta(days=2),
             due_date=today + timedelta(days=5),
+            documents_inspected="Agreement to Sell, Occupancy Certificate, Society NOC",
             remarks="Newly constructed 3 BHK apartment unit with lift and covered parking. Occupancy certificate inspected on site.",
             property=PropertyCreate(
                 address="Flat 402, Emerald Residency, Lake View Enclave",
@@ -85,6 +87,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. R. K. Sharma",
             inspection_date=today - timedelta(days=10),
             due_date=today - timedelta(days=1),
+            documents_inspected="Registered Sale Deed, Lease Allotment Letter, Encumbrance Certificate",
             remarks="Vacant residential corner plot with boundary wall demarcation on all four sides and 30 ft paved approach road.",
             property=PropertyCreate(
                 address="Plot 88, Block C, Sector 14",
@@ -116,6 +119,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. S. Verma",
             inspection_date=None,
             due_date=today + timedelta(days=7),
+            documents_inspected="7/12 Extract, Property Tax Receipt, Mutation Entry",
             remarks="Older semi-pucca residential unit exceeding standard economic life; depreciation capped with 10% residual value floor.",
             property=PropertyCreate(
                 address="House 29, Old Station Lane, Civil Lines",
@@ -147,6 +151,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. A. Kulkarni",
             inspection_date=today - timedelta(days=6),
             due_date=today + timedelta(days=2),
+            documents_inspected="Industrial Lease Deed, Approved Factory/Commercial Plan, Fire NOC",
             remarks="Three-storey commercial showroom and office complex situated on main industrial arterial road.",
             property=PropertyCreate(
                 address="SCO 19, Industrial Area Phase II",
@@ -178,6 +183,7 @@ def get_starter_cases() -> list[CaseCreate]:
             assigned_to="Er. S. Verma",
             inspection_date=today - timedelta(days=3),
             due_date=today + timedelta(days=4),
+            documents_inspected="Registered Sale Deed, Municipal Assessment Extract",
             remarks="Two-storey load-bearing residential building near transit corridor; structural condition satisfactory.",
             property=PropertyCreate(
                 address="House 105, Station Road",

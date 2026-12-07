@@ -8,6 +8,13 @@ interface ReportViewProps {
 export function ReportView({ data }: ReportViewProps) {
   const { property: prop, valuation: val } = data
   const plotRatePerSqft = prop.plot_area > 0 ? val.fmv / prop.plot_area : 0
+  const landSharePct = val.fmv > 0 ? Math.round((val.land_value / val.fmv) * 1000) / 10 : 100
+  const buildingSharePct = val.fmv > 0 ? Math.round((100 - landSharePct) * 10) / 10 : 0
+
+  const documentItems = (data.documents_inspected ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
 
   const steps = [
     {
@@ -136,6 +143,25 @@ export function ReportView({ data }: ReportViewProps) {
               {formatDate(data.inspection_date)} / {formatDate(data.due_date)}
             </div>
           </div>
+          <div className="col-span-2 sm:col-span-3 pt-1">
+            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+              Documents Inspected
+            </div>
+            {documentItems.length > 0 ? (
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {documentItems.map((doc) => (
+                  <span
+                    key={doc}
+                    className="inline-block rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-800"
+                  >
+                    {doc}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="text-sm text-slate-600">As furnished by client at site</div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -234,6 +260,43 @@ export function ReportView({ data }: ReportViewProps) {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Land vs Building Share % Composition Bar */}
+        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/50 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700 mb-2">
+            <span>Asset Value Composition (Land vs. Depreciated Building)</span>
+            <span className="tabular-nums text-slate-600">
+              Land {landSharePct.toFixed(1)}% · Building {buildingSharePct.toFixed(1)}%
+            </span>
+          </div>
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-200">
+            <div
+              className="bg-slate-900 h-full transition-all"
+              style={{ width: `${landSharePct}%` }}
+              title={`Land Share: ${landSharePct.toFixed(1)}%`}
+            />
+            {buildingSharePct > 0 ? (
+              <div
+                className="bg-sky-700 h-full transition-all"
+                style={{ width: `${buildingSharePct}%` }}
+                title={`Building Share: ${buildingSharePct.toFixed(1)}%`}
+              />
+            ) : null}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-slate-900" />
+              Land Value: <strong className="text-slate-800">{formatINR(val.land_value)}</strong> (
+              {landSharePct.toFixed(1)}%)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-sky-700" />
+              Building Value:{' '}
+              <strong className="text-slate-800">{formatINR(val.building_value)}</strong> (
+              {buildingSharePct.toFixed(1)}%)
+            </span>
+          </div>
         </div>
       </section>
 

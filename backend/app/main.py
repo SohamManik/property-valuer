@@ -4,16 +4,28 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from app.config import APP_NAME, FIRM_NAME
 from app.database import Base, engine
 from app.routers import cases, dev, summary, valuation
 
 
+def _ensure_schema_columns() -> None:
+    """Safely add newly introduced columns on existing SQLite databases."""
+    inspector = inspect(engine)
+    if "cases" in inspector.get_table_names():
+        existing_cols = {col["name"] for col in inspector.get_columns("cases")}
+        if "documents_inspected" not in existing_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE cases ADD COLUMN documents_inspected TEXT"))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Create database tables on startup."""
+    """Create database tables and ensure columns on startup."""
     Base.metadata.create_all(bind=engine)
+    _ensure_schema_columns()
     yield
 
 

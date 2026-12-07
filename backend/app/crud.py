@@ -6,7 +6,13 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Case, Property, Valuation
-from app.schemas import CaseCreate, CaseListItem, CaseStatus, SummaryResponse
+from app.schemas import (
+    CaseCreate,
+    CaseListItem,
+    CaseStatus,
+    LocalityBenchmarkResponse,
+    SummaryResponse,
+)
 from app.valuation import calculate_valuation
 
 
@@ -136,6 +142,9 @@ def create_case(db: Session, payload: CaseCreate) -> Case:
         assigned_to=payload.assigned_to.strip(),
         inspection_date=payload.inspection_date,
         due_date=payload.due_date,
+        documents_inspected=payload.documents_inspected.strip()
+        if payload.documents_inspected
+        else None,
         remarks=payload.remarks.strip() if payload.remarks else None,
     )
     case.property = Property(**payload.property.model_dump())
@@ -157,6 +166,9 @@ def update_case(db: Session, case: Case, payload: CaseCreate) -> Case:
     case.assigned_to = payload.assigned_to.strip()
     case.inspection_date = payload.inspection_date
     case.due_date = payload.due_date
+    case.documents_inspected = (
+        payload.documents_inspected.strip() if payload.documents_inspected else None
+    )
     case.remarks = payload.remarks.strip() if payload.remarks else None
     case.updated_at = _utc_now()
 
@@ -223,3 +235,51 @@ def get_summary(db: Session) -> SummaryResponse:
 def count_cases(db: Session) -> int:
     """Return total number of cases in the database."""
     return db.scalar(select(func.count(Case.id))) or 0
+
+
+def get_locality_benchmark(db: Session, locality: str) -> LocalityBenchmarkResponse:
+    """Return historical land/construction rate averages for matching locality records."""
+    cleaned = locality.strip()
+    if len(cleaned) < 2:
+        return LocalityBenchmarkResponse(
+            locality=cleaned,
+            match_count=0,
+            avg_land_rate=0.0,
+            min_land_rate=0.0,
+            max_land_rate=0.0,
+            avg_construction_rate=0.0,
+            avg_rate_per_sqft=0.0,
+        )
+
+    stmt = (
+        select(Case)
+        .options(joinedload(Case.property), joinedload(Case.valuation))
+        .join(Case.property)
+        .join(Case.valuation)
+        .where(Property.locality.ilike(f"%{cleaned}%"))
+    )
+    matches = db.scalars(stmt).unique().all()
+
+    land_rates = [c.valuation.land_rate for c in matches if c.valuation and c.valuation.land_rate > 0]
+    constr_rates = [
+        c.valuation.construction_rate
+        for c in matches
+        if c.valuation and c.valuation.construction_rate > 0
+    ]
+    built_rates = [
+        c.valuation.rate_per_sqft
+        for c in matches
+        if c.valuation and c.valuation.rate_per_sqft > 0
+    ]
+
+    return LocalityBenchmarkResponse(
+        locality=cleaned,
+        match_count=len(matches),
+        avg_land_rate=round(sum(land_rates) / len(land_rates), 2) if land_rates else 0.0,
+        min_land_rate=round(min(land_rates), 2) if land_rates else 0.0,
+        max_land_rate=round(max(land_rates), 2) if land_rates else 0.0,
+        avg_construction_rate=round(sum(constr_rates) / len(constr_rates), 2)
+        if constr_rates
+        else 0.0,
+        avg_rate_per_sqft=round(sum(built_rates) / len(built_rates), 2) if built_rates else 0.0,
+    )

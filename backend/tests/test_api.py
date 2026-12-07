@@ -86,6 +86,18 @@ def test_seed_reset_and_summary(client: TestClient) -> None:
     assert data["pending_count"] == 3
     assert data["total_fmv"] == 69_415_500.0
 
+    # Locality benchmark lookup against seeded cases
+    bench = client.get("/api/benchmarks", params={"locality": "Vaishali"}).json()
+    assert bench["match_count"] == 1
+    assert bench["avg_land_rate"] == 4500.0
+    assert bench["avg_construction_rate"] == 2000.0
+
+    # Plot case has construction_rate=0 and shouldn't distort non-zero construction avg
+    plot_bench = client.get("/api/benchmarks", params={"locality": "Sector 14"}).json()
+    assert plot_bench["match_count"] == 1
+    assert plot_bench["avg_land_rate"] == 3800.0
+    assert plot_bench["avg_construction_rate"] == 0.0
+
 
 def test_case_crud_flow_search_and_cascade_delete(
     client: TestClient,
@@ -100,6 +112,7 @@ def test_case_crud_flow_search_and_cascade_delete(
         "assigned_to": "Er. R. K. Sharma",
         "inspection_date": "2026-01-10",
         "due_date": "2026-01-15",
+        "documents_inspected": "Registered Sale Deed, Approved Building Plan",
         "remarks": "RCC residential unit with clear title",
         "property": {
             "address": "Plot 12, Shastri Nagar",
@@ -129,6 +142,7 @@ def test_case_crud_flow_search_and_cascade_delete(
     case_id = created["id"]
     assert created["case_no"].startswith("PV-")
     assert created["case_no"].endswith("-0001")
+    assert created["documents_inspected"] == "Registered Sale Deed, Approved Building Plan"
     assert created["valuation"]["fmv"] == 11_325_000.0
     assert created["valuation"]["depreciation_pct"] == 22.5
 

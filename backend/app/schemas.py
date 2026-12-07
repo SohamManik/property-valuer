@@ -118,6 +118,7 @@ class CaseBase(BaseModel):
     assigned_to: str = Field(default="", max_length=150)
     inspection_date: date | None = None
     due_date: date | None = None
+    documents_inspected: str | None = None
     remarks: str | None = None
 
 
@@ -175,3 +176,15 @@ class SummaryResponse(BaseModel):
     avg_rate_per_sqft: float
     pending_count: int
     by_status: dict[str, int]
+
+
+class LocalityBenchmarkResponse(BaseModel):
+    """Historical rate benchmarks computed from stored cases in a locality."""
+
+    locality: str
+    match_count: int
+    avg_land_rate: float
+    min_land_rate: float
+    max_land_rate: float
+    avg_construction_rate: float
+    avg_rate_per_sqft: float

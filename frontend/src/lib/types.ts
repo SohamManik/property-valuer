@@ -114,6 +114,7 @@ export interface CaseOut {
   assigned_to: string
   inspection_date: string | null
   due_date: string | null
+  documents_inspected: string | null
   remarks: string | null
   created_at: string
   updated_at: string
@@ -148,6 +149,7 @@ export interface CasePayload {
   assigned_to: string
   inspection_date: string | null
   due_date: string | null
+  documents_inspected: string | null
   remarks: string | null
   property: {
     address: string
@@ -188,4 +190,14 @@ export interface SummaryResponse {
   avg_rate_per_sqft: number
   pending_count: number
   by_status: Record<string, number>
+}
+
+export interface LocalityBenchmarkResponse {
+  locality: string
+  match_count: number
+  avg_land_rate: number
+  min_land_rate: number
+  max_land_rate: number
+  avg_construction_rate: number
+  avg_rate_per_sqft: number
 }

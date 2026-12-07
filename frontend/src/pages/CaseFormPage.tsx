@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, FileText, Loader2, Save } from 'lucide-react'
+import { ArrowLeft, Check, FileText, Loader2, Save, TrendingUp } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 
+import { AreaConverterButton } from '@/components/AreaConverterControl'
 import { ValuationPreviewCard } from '@/components/ValuationPreviewCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,9 +20,11 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { useLocalityBenchmark } from '@/hooks/useBenchmark'
 import { useCalculate } from '@/hooks/useCalculate'
 import { useCase } from '@/hooks/useCase'
 import { useCreateCase, useUpdateCase } from '@/hooks/useCases'
+import { formatINR } from '@/lib/format'
 import {
   CASE_PURPOSES,
   CASE_STATUSES,
@@ -33,6 +36,16 @@ import {
   type ConstructionType,
   type PropertyType,
 } from '@/lib/types'
+
+const COMMON_DOCUMENTS = [
+  'Registered Sale Deed',
+  'Approved Building Plan',
+  'Occupancy Certificate',
+  'Municipal Tax Receipt',
+  '7/12 Extract / Patta',
+  'Encumbrance Certificate',
+  'Society NOC',
+]
 
 const caseFormSchema = z.object({
   client_name: z.string().trim().min(1, 'Client name is required').max(200),
@@ -51,6 +64,7 @@ const caseFormSchema = z.object({
   assigned_to: z.string().max(150),
   inspection_date: z.string(),
   due_date: z.string(),
+  documents_inspected: z.string(),
   remarks: z.string(),
 
   address: z.string().trim().min(1, 'Property address is required').max(500),
@@ -95,6 +109,7 @@ const INITIAL_CREATE_VALUES: Partial<CaseFormValues> = {
   assigned_to: '',
   inspection_date: '',
   due_date: '',
+  documents_inspected: '',
   remarks: '',
 
   address: '',
@@ -152,6 +167,7 @@ export function CaseFormPage() {
         assigned_to: c.assigned_to ?? '',
         inspection_date: c.inspection_date ?? '',
         due_date: c.due_date ?? '',
+        documents_inspected: c.documents_inspected ?? '',
         remarks: c.remarks ?? '',
 
         address: c.property.address,
@@ -175,6 +191,8 @@ export function CaseFormPage() {
     }
   }, [isEdit, caseQuery.data, reset])
 
+  const watchedLocality = watch('locality') ?? ''
+  const watchedDocuments = watch('documents_inspected') ?? ''
   const watchedPlotArea = watch('plot_area')
   const watchedBuiltUpArea = watch('built_up_area')
   const watchedAgeYears = watch('age_years')
@@ -185,6 +203,8 @@ export function CaseFormPage() {
   const watchedResidualPct = watch('residual_pct')
   const watchedRealisablePct = watch('realisable_pct')
   const watchedDistressPct = watch('distress_pct')
+
+  const benchmark = useLocalityBenchmark(watchedLocality, 350)
 
   const calcRequest = useMemo(
     () => ({
@@ -213,6 +233,23 @@ export function CaseFormPage() {
 
   const preview = useCalculate(calcRequest, 400)
 
+  const selectedDocsList = useMemo(
+    () =>
+      watchedDocuments
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [watchedDocuments],
+  )
+
+  const toggleDocumentChip = (docName: string) => {
+    const exists = selectedDocsList.some((d) => d.toLowerCase() === docName.toLowerCase())
+    const next = exists
+      ? selectedDocsList.filter((d) => d.toLowerCase() !== docName.toLowerCase())
+      : [...selectedDocsList, docName]
+    setValue('documents_inspected', next.join(', '), { shouldDirty: true })
+  }
+
   const toPayload = (values: CaseFormValues): CasePayload => ({
     client_name: values.client_name,
     client_type: values.client_type,
@@ -222,6 +259,7 @@ export function CaseFormPage() {
     assigned_to: values.assigned_to.trim(),
     inspection_date: values.inspection_date || null,
     due_date: values.due_date || null,
+    documents_inspected: values.documents_inspected.trim() || null,
     remarks: values.remarks.trim() || null,
     property: {
       address: values.address,
@@ -305,7 +343,8 @@ export function CaseFormPage() {
             {isEdit ? `Edit Case ${caseQuery.data?.case_no ?? ''}` : 'New Valuation Case'}
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Enter case details, property measurements, and valuation rates in Rupees (₹).
+            Enter case details, property measurements (default unit: sq ft), and rates in Rupees
+            (₹).
           </p>
         </div>
       </div>
@@ -316,7 +355,9 @@ export function CaseFormPage() {
           <Card>
             <CardHeader>
               <CardTitle>1. Case Details</CardTitle>
-              <CardDescription>Client information, valuation purpose, and schedule.</CardDescription>
+              <CardDescription>
+                Client information, valuation purpose, documents inspected, and schedule.
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -443,6 +484,38 @@ export function CaseFormPage() {
               </div>
 
               <div className="sm:col-span-2">
+                <Label htmlFor="documents_inspected">Documents Inspected (Optional)</Label>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {COMMON_DOCUMENTS.map((doc) => {
+                    const active = selectedDocsList.some(
+                      (d) => d.toLowerCase() === doc.toLowerCase(),
+                    )
+                    return (
+                      <button
+                        key={doc}
+                        type="button"
+                        onClick={() => toggleDocumentChip(doc)}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'border-sky-700 bg-sky-50 text-sky-900'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {active ? <Check className="h-3 w-3 text-sky-700" /> : null}
+                        {doc}
+                      </button>
+                    )
+                  })}
+                </div>
+                <Input
+                  id="documents_inspected"
+                  placeholder="Select above or enter comma-separated documents reviewed"
+                  className="mt-2"
+                  {...register('documents_inspected')}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
                 <Label htmlFor="remarks">Valuer Remarks</Label>
                 <Textarea
                   id="remarks"
@@ -458,7 +531,9 @@ export function CaseFormPage() {
           <Card>
             <CardHeader>
               <CardTitle>2. Property Details</CardTitle>
-              <CardDescription>Location, dimensions, age, and construction classification.</CardDescription>
+              <CardDescription>
+                Location, dimensions (default unit: sq ft), age, and construction classification.
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -567,7 +642,15 @@ export function CaseFormPage() {
               </div>
 
               <div>
-                <Label htmlFor="plot_area">Plot Area *</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="plot_area">Plot Area (sq ft) *</Label>
+                  <AreaConverterButton
+                    fieldLabel="Plot Area"
+                    onApplySqFt={(val) =>
+                      setValue('plot_area', val, { shouldValidate: true, shouldDirty: true })
+                    }
+                  />
+                </div>
                 <div className="relative mt-1.5">
                   <Input
                     id="plot_area"
@@ -585,7 +668,15 @@ export function CaseFormPage() {
               </div>
 
               <div>
-                <Label htmlFor="built_up_area">Built-Up Area *</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="built_up_area">Built-Up Area (sq ft) *</Label>
+                  <AreaConverterButton
+                    fieldLabel="Built-Up Area"
+                    onApplySqFt={(val) =>
+                      setValue('built_up_area', val, { shouldValidate: true, shouldDirty: true })
+                    }
+                  />
+                </div>
                 <div className="relative mt-1.5">
                   <Input
                     id="built_up_area"
@@ -653,109 +744,178 @@ export function CaseFormPage() {
                 auto-fills from construction type and can be overridden.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <Label htmlFor="land_rate">Land Rate (₹ / sq ft) *</Label>
-                <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
-                    ₹
-                  </span>
-                  <Input
-                    id="land_rate"
-                    type="number"
-                    step="any"
-                    placeholder="Rate in ₹"
-                    className="pl-7 tabular-nums"
-                    {...register('land_rate', { valueAsNumber: true })}
-                  />
+            <CardContent className="space-y-4">
+              {benchmark.data && benchmark.data.match_count > 0 ? (
+                <div className="flex flex-col gap-2.5 rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2.5">
+                    <TrendingUp className="h-4 w-4 text-sky-800 mt-0.5 shrink-0" />
+                    <div className="text-xs text-slate-700">
+                      <div className="font-semibold text-sky-950">
+                        Locality Benchmark — &ldquo;{benchmark.data.locality}&rdquo; (
+                        {benchmark.data.match_count}{' '}
+                        {benchmark.data.match_count === 1 ? 'record' : 'records'})
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-slate-600">
+                        {benchmark.data.avg_land_rate > 0 ? (
+                          <span>
+                            Avg Land Rate:{' '}
+                            <strong className="text-slate-900">
+                              {formatINR(benchmark.data.avg_land_rate)} / sq ft
+                            </strong>
+                          </span>
+                        ) : null}
+                        {benchmark.data.avg_construction_rate > 0 ? (
+                          <span>
+                            Avg Construction Rate:{' '}
+                            <strong className="text-slate-900">
+                              {formatINR(benchmark.data.avg_construction_rate)} / sq ft
+                            </strong>
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {benchmark.data.avg_land_rate > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs bg-white"
+                        onClick={() =>
+                          setValue('land_rate', benchmark.data!.avg_land_rate, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                      >
+                        Use Land Rate
+                      </Button>
+                    ) : null}
+                    {benchmark.data.avg_construction_rate > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs bg-white"
+                        onClick={() =>
+                          setValue('construction_rate', benchmark.data!.avg_construction_rate, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                      >
+                        Use Constr. Rate
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-                <FieldError message={errors.land_rate?.message} />
-              </div>
+              ) : null}
 
-              <div>
-                <Label htmlFor="construction_rate">Construction Rate (₹ / sq ft) *</Label>
-                <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
-                    ₹
-                  </span>
-                  <Input
-                    id="construction_rate"
-                    type="number"
-                    step="any"
-                    placeholder="Rate in ₹"
-                    className="pl-7 tabular-nums"
-                    {...register('construction_rate', { valueAsNumber: true })}
-                  />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <Label htmlFor="land_rate">Land Rate (₹ / sq ft) *</Label>
+                  <div className="relative mt-1.5">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
+                      ₹
+                    </span>
+                    <Input
+                      id="land_rate"
+                      type="number"
+                      step="any"
+                      placeholder="Rate in ₹"
+                      className="pl-7 tabular-nums"
+                      {...register('land_rate', { valueAsNumber: true })}
+                    />
+                  </div>
+                  <FieldError message={errors.land_rate?.message} />
                 </div>
-                <FieldError message={errors.construction_rate?.message} />
-              </div>
 
-              <div>
-                <Label htmlFor="total_economic_life">Total Economic Life *</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="total_economic_life"
-                    type="number"
-                    step="1"
-                    className="pr-10 tabular-nums"
-                    {...register('total_economic_life', { valueAsNumber: true })}
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
-                    yrs
-                  </span>
+                <div>
+                  <Label htmlFor="construction_rate">Construction Rate (₹ / sq ft) *</Label>
+                  <div className="relative mt-1.5">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
+                      ₹
+                    </span>
+                    <Input
+                      id="construction_rate"
+                      type="number"
+                      step="any"
+                      placeholder="Rate in ₹"
+                      className="pl-7 tabular-nums"
+                      {...register('construction_rate', { valueAsNumber: true })}
+                    />
+                  </div>
+                  <FieldError message={errors.construction_rate?.message} />
                 </div>
-                <FieldError message={errors.total_economic_life?.message} />
-              </div>
 
-              <div>
-                <Label htmlFor="residual_pct">Residual Value (%)</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="residual_pct"
-                    type="number"
-                    step="any"
-                    className="pr-8 tabular-nums"
-                    {...register('residual_pct', { valueAsNumber: true })}
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
-                    %
-                  </span>
+                <div>
+                  <Label htmlFor="total_economic_life">Total Economic Life *</Label>
+                  <div className="relative mt-1.5">
+                    <Input
+                      id="total_economic_life"
+                      type="number"
+                      step="1"
+                      className="pr-10 tabular-nums"
+                      {...register('total_economic_life', { valueAsNumber: true })}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                      yrs
+                    </span>
+                  </div>
+                  <FieldError message={errors.total_economic_life?.message} />
                 </div>
-                <FieldError message={errors.residual_pct?.message} />
-              </div>
 
-              <div>
-                <Label htmlFor="realisable_pct">Realisable Value (% of FMV)</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="realisable_pct"
-                    type="number"
-                    step="any"
-                    className="pr-8 tabular-nums"
-                    {...register('realisable_pct', { valueAsNumber: true })}
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
-                    %
-                  </span>
+                <div>
+                  <Label htmlFor="residual_pct">Residual Value (%)</Label>
+                  <div className="relative mt-1.5">
+                    <Input
+                      id="residual_pct"
+                      type="number"
+                      step="any"
+                      className="pr-8 tabular-nums"
+                      {...register('residual_pct', { valueAsNumber: true })}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                      %
+                    </span>
+                  </div>
+                  <FieldError message={errors.residual_pct?.message} />
                 </div>
-                <FieldError message={errors.realisable_pct?.message} />
-              </div>
 
-              <div>
-                <Label htmlFor="distress_pct">Distress Value (% of FMV)</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="distress_pct"
-                    type="number"
-                    step="any"
-                    className="pr-8 tabular-nums"
-                    {...register('distress_pct', { valueAsNumber: true })}
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
-                    %
-                  </span>
+                <div>
+                  <Label htmlFor="realisable_pct">Realisable Value (% of FMV)</Label>
+                  <div className="relative mt-1.5">
+                    <Input
+                      id="realisable_pct"
+                      type="number"
+                      step="any"
+                      className="pr-8 tabular-nums"
+                      {...register('realisable_pct', { valueAsNumber: true })}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                      %
+                    </span>
+                  </div>
+                  <FieldError message={errors.realisable_pct?.message} />
                 </div>
-                <FieldError message={errors.distress_pct?.message} />
+
+                <div>
+                  <Label htmlFor="distress_pct">Distress Value (% of FMV)</Label>
+                  <div className="relative mt-1.5">
+                    <Input
+                      id="distress_pct"
+                      type="number"
+                      step="any"
+                      className="pr-8 tabular-nums"
+                      {...register('distress_pct', { valueAsNumber: true })}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                      %
+                    </span>
+                  </div>
+                  <FieldError message={errors.distress_pct?.message} />
+                </div>
               </div>
             </CardContent>
           </Card>

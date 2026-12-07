@@ -5,6 +5,7 @@ import type {
   CaseOut,
   CasePayload,
   CaseStatus,
+  LocalityBenchmarkResponse,
   SummaryResponse,
 } from './types'
 
@@ -97,6 +98,11 @@ export const api = {
 
   getSummary: (): Promise<SummaryResponse> => {
     return request<SummaryResponse>('/api/summary')
+  },
+
+  getLocalityBenchmark: (locality: string): Promise<LocalityBenchmarkResponse> => {
+    const query = new URLSearchParams({ locality: locality.trim() })
+    return request<LocalityBenchmarkResponse>(`/api/benchmarks?${query.toString()}`)
   },
 
   seedDemoData: (reset = false): Promise<{ seeded: number; message: string }> => {
