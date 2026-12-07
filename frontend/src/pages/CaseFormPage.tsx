@@ -9,6 +9,7 @@ import { AreaConverterButton } from '@/components/AreaConverterControl'
 import { ValuationPreviewCard } from '@/components/ValuationPreviewCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -451,7 +452,7 @@ export function CaseFormPage() {
                 <FieldError message={errors.status?.message} />
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <Label htmlFor="assigned_to">Assigned Valuer</Label>
                 <Input
                   id="assigned_to"
@@ -462,25 +463,36 @@ export function CaseFormPage() {
                 <FieldError message={errors.assigned_to?.message} />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label htmlFor="inspection_date">Inspection Date</Label>
-                  <Input
-                    id="inspection_date"
-                    type="date"
-                    className="mt-1.5"
-                    {...register('inspection_date')}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="due_date">Due Date</Label>
-                  <Input
-                    id="due_date"
-                    type="date"
-                    className="mt-1.5"
-                    {...register('due_date')}
-                  />
-                </div>
+              <div>
+                <Label htmlFor="inspection_date">Inspection Date</Label>
+                <Controller
+                  control={control}
+                  name="inspection_date"
+                  render={({ field }) => (
+                    <DateInput
+                      id="inspection_date"
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      className="mt-1.5"
+                    />
+                  )}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="due_date">Due Date</Label>
+                <Controller
+                  control={control}
+                  name="due_date"
+                  render={({ field }) => (
+                    <DateInput
+                      id="due_date"
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      className="mt-1.5"
+                    />
+                  )}
+                />
               </div>
 
               <div className="sm:col-span-2">

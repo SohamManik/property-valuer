@@ -38,9 +38,18 @@ export function formatShortINR(value: number | null | undefined): string {
 
 export function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return '—'
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const isoDateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString.trim())
+  if (isoDateOnly) {
+    const year = Number(isoDateOnly[1])
+    const monthIdx = Number(isoDateOnly[2]) - 1
+    const day = isoDateOnly[3]
+    if (monthIdx >= 0 && monthIdx < 12) {
+      return `${day} ${months[monthIdx]} ${year}`
+    }
+  }
   const parsed = new Date(dateString)
   if (Number.isNaN(parsed.getTime())) return '—'
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   const day = String(parsed.getDate()).padStart(2, '0')
   const month = months[parsed.getMonth()]
   const year = parsed.getFullYear()
