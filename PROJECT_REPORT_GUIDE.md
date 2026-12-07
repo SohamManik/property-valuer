@@ -259,14 +259,3 @@ Prerequisites on the target laptop: **Python 3.11+** and **Node.js 18+ (with npm
   npm run dev
   ```
 - Open **http://localhost:5173** in Chrome/Edge (and **http://localhost:8000/docs** to demo the FastAPI Swagger UI).
-
----
-
-## 10. Viva / Presentation Talking Points
-
-1. **Why FastAPI over Flask/Django?** Native Pydantic v2 validation, async ASGI performance, automatic OpenAPI `/docs` generation for live API demos, and minimal boilerplate.
-2. **Why SQLite now and how to migrate to PostgreSQL?** Zero-setup single-file persistence (`valudesk.db`) ideal for single-office local usage; switching to PostgreSQL only requires setting `DATABASE_URL` and installing `psycopg` because all queries use SQLAlchemy 2.x ORM without raw SQLite-specific syntax.
-3. **Why keep `valuation.py` pure with zero DB/FastAPI imports?** Separation of concerns: business/financial rules can be unit-tested in milliseconds (`pytest`) and reused in CLI scripts or batch jobs without spinning up a web server or database.
-4. **How does straight-line depreciation prevent a building's value from reaching zero?** `min(age / life, 1.0) * (1 - residual_pct / 100)` caps total depreciation at `(100 - residual_pct)%` (default `90%`), preserving the `10%` salvage/residual value even for very old structures.
-5. **Why store both inputs and computed values in `valuations`?** Immutable historical accuracy: changing firm defaults in `config.py` never retroactively alters signed/submitted valuation reports.
-6. **Future Scope:** JWT authentication & RBAC (Admin/Valuer), PostgreSQL + Alembic migrations, Docker Compose, site photo uploads embedded in reports, locality rate master table, Excel export (`openpyxl`), and server-side PDF generation (WeasyPrint).
