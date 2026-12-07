@@ -22,24 +22,26 @@ export function ValuationPreviewCard({
   builtUpArea,
 }: ValuationPreviewCardProps) {
   return (
-    <Card className="border-sky-200/80 shadow-sm lg:sticky lg:top-6">
-      <CardHeader className="bg-sky-50/60">
+    <Card className="border-slate-200 shadow-sm lg:sticky lg:top-6 overflow-hidden">
+      <CardHeader className="bg-slate-50/90 border-b border-slate-200/80">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-sky-700" />
-            <CardTitle>Live Valuation Preview</CardTitle>
+            <Calculator className="h-4 w-4 text-sky-800" />
+            <CardTitle>Valuation Summary</CardTitle>
           </div>
           {isCalculating ? (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-700">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-800">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Calculating
             </span>
           ) : (
-            <span className="text-[11px] font-medium text-slate-500">Backend Engine</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Rupees (₹)
+            </span>
           )}
         </div>
         <CardDescription>
-          Updates automatically as you enter areas, age, and valuation rates.
+          Computed automatically from property measurements and Rupee rates.
         </CardDescription>
       </CardHeader>
 
@@ -51,19 +53,20 @@ export function ValuationPreviewCard({
         ) : null}
 
         {!result ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-            Enter a valid plot area (&gt; 0), rates, and economic life to preview the valuation.
+          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center text-xs leading-relaxed text-slate-500">
+            Enter property areas, age, and land/construction rates in ₹ to compute the live
+            valuation breakdown.
           </div>
         ) : (
           <>
-            <div className="rounded-xl bg-sky-700 p-4 text-white shadow-xs">
-              <div className="text-xs font-medium uppercase tracking-wider text-sky-100">
+            <div className="rounded-xl bg-slate-900 p-4 text-white shadow-xs">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Fair Market Value (FMV)
               </div>
               <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
                 {formatINR(result.fmv)}
               </div>
-              <div className="mt-1.5 text-[11px] leading-relaxed text-sky-100/95">
+              <div className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
                 {amountInWords(result.fmv)}
               </div>
             </div>
@@ -118,10 +121,10 @@ export function ValuationPreviewCard({
               <div className="flex items-center justify-between pt-0.5">
                 <span className="text-slate-600">
                   {propertyType === 'Plot' || builtUpArea === 0
-                    ? 'Effective Rate (Plot Area)'
-                    : 'Effective Rate (Built-up)'}
+                    ? 'Composite Rate (Plot Area)'
+                    : 'Composite Rate (Built-up)'}
                 </span>
-                <span className="font-semibold tabular-nums text-sky-800">
+                <span className="font-semibold tabular-nums text-sky-900">
                   {propertyType === 'Plot' || builtUpArea === 0
                     ? `${formatINR(result.plot_rate_per_sqft)} / sq ft`
                     : `${formatINR(result.rate_per_sqft)} / sq ft`}

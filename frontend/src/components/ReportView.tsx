@@ -73,23 +73,23 @@ export function ReportView({ data }: ReportViewProps) {
   return (
     <article className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-6 sm:p-10 shadow-xs print-container">
       {/* Firm Letterhead */}
-      <header className="border-b-2 border-sky-800 pb-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="border-b-2 border-slate-900 pb-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-800">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-900">
               Property Valuation Report
             </p>
             <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Anirudh Constructions and Consultants
+              Anirudh Const. and Consultants
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              Civil Engineering, Technical Advisory &amp; Approved Property Valuers
+              Civil Engineers, Technical Advisors &amp; Approved Property Valuers
             </p>
           </div>
-          <div className="text-left sm:text-right text-xs text-slate-600 space-y-0.5">
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left sm:text-right text-xs text-slate-600 space-y-0.5">
             <div>
-              <span className="font-semibold text-slate-800">Case No:</span>{' '}
-              <span className="font-mono font-semibold text-sky-800">{data.case_no}</span>
+              <span className="font-semibold text-slate-800">Ref / Case No:</span>{' '}
+              <span className="font-mono font-semibold text-slate-900">{data.case_no}</span>
             </div>
             <div>
               <span className="font-semibold text-slate-800">Report Date:</span>{' '}
@@ -104,7 +104,7 @@ export function ReportView({ data }: ReportViewProps) {
 
       {/* Section 1: Case & Client Details */}
       <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-800 border-b border-slate-200 pb-1.5 mb-3">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
           1. Case &amp; Client Details
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-sm">
@@ -129,7 +129,9 @@ export function ReportView({ data }: ReportViewProps) {
             <div className="font-medium text-slate-900">{data.assigned_to || '—'}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Inspection / Due Date</div>
+            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+              Inspection / Due Date
+            </div>
             <div className="font-medium text-slate-900">
               {formatDate(data.inspection_date)} / {formatDate(data.due_date)}
             </div>
@@ -139,12 +141,14 @@ export function ReportView({ data }: ReportViewProps) {
 
       {/* Section 2: Property Details */}
       <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-800 border-b border-slate-200 pb-1.5 mb-3">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
           2. Property Description &amp; Technical Details
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2.5 text-sm">
           <div className="col-span-2 sm:col-span-4">
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Property Address</div>
+            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+              Property Address
+            </div>
             <div className="font-medium text-slate-900">
               {prop.address}, {prop.locality}
               {prop.city ? `, ${prop.city}` : ''}
@@ -155,7 +159,9 @@ export function ReportView({ data }: ReportViewProps) {
             <div className="font-medium text-slate-900">{prop.property_type}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Construction Type</div>
+            <div className="text-[11px] uppercase tracking-wide text-slate-500">
+              Construction Type
+            </div>
             <div className="font-medium text-slate-900">{prop.construction_type}</div>
           </div>
           <div>
@@ -186,7 +192,9 @@ export function ReportView({ data }: ReportViewProps) {
           </div>
           {prop.specifications ? (
             <div className="col-span-2 sm:col-span-4">
-              <div className="text-[11px] uppercase tracking-wide text-slate-500">Specifications</div>
+              <div className="text-[11px] uppercase tracking-wide text-slate-500">
+                Specifications
+              </div>
               <div className="text-slate-800">{prop.specifications}</div>
             </div>
           ) : null}
@@ -195,8 +203,8 @@ export function ReportView({ data }: ReportViewProps) {
 
       {/* Section 3: Valuation Calculation Table */}
       <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-800 border-b border-slate-200 pb-1.5 mb-3">
-          3. Valuation Computation (Land + Depreciated Replacement Cost)
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
+          3. Valuation Schedule (Land + Depreciated Replacement Cost, in ₹)
         </h2>
         <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-sm border-collapse">
@@ -205,7 +213,7 @@ export function ReportView({ data }: ReportViewProps) {
                 <th className="py-2.5 px-3 w-12">Step</th>
                 <th className="py-2.5 px-3">Component</th>
                 <th className="py-2.5 px-3">Formula / Basis</th>
-                <th className="py-2.5 px-3 text-right">Computed Value</th>
+                <th className="py-2.5 px-3 text-right">Computed Value (₹)</th>
               </tr>
             </thead>
             <tbody>
@@ -214,7 +222,7 @@ export function ReportView({ data }: ReportViewProps) {
                   key={row.step}
                   className={
                     row.highlight
-                      ? 'border-b border-slate-200 bg-sky-50/70 font-semibold text-slate-900'
+                      ? 'border-b border-slate-200 bg-sky-50/80 font-semibold text-slate-900'
                       : 'border-b border-slate-100 last:border-b-0 text-slate-700'
                   }
                 >
@@ -231,12 +239,12 @@ export function ReportView({ data }: ReportViewProps) {
 
       {/* Section 4: Valuation Summary Box */}
       <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-800 border-b border-slate-200 pb-1.5 mb-3">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
           4. Valuation Summary Certificate
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-lg border-2 border-sky-700 bg-sky-50/50 p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-sky-800">
+          <div className="rounded-lg border-2 border-slate-900 bg-slate-50/70 p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-700">
               Fair Market Value
             </div>
             <div className="mt-1 text-xl font-bold tabular-nums text-slate-900">
@@ -247,7 +255,7 @@ export function ReportView({ data }: ReportViewProps) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Realisable Value ({val.realisable_pct}%)
             </div>
@@ -259,7 +267,7 @@ export function ReportView({ data }: ReportViewProps) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Distress Value ({val.distress_pct}%)
             </div>
@@ -275,7 +283,7 @@ export function ReportView({ data }: ReportViewProps) {
 
       {/* Section 5: Remarks */}
       <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-sky-800 border-b border-slate-200 pb-1.5 mb-2">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-2">
           5. Valuer Remarks
         </h2>
         <p className="text-sm text-slate-700 leading-relaxed">
@@ -299,8 +307,10 @@ export function ReportView({ data }: ReportViewProps) {
 
         <div className="text-left sm:text-right">
           <div className="h-12 w-48 sm:ml-auto border-b border-slate-400" />
-          <div className="mt-1.5 text-sm font-semibold text-slate-900">Valuer&apos;s signature</div>
-          <div className="text-xs text-slate-500">Anirudh Constructions and Consultants</div>
+          <div className="mt-1.5 text-sm font-semibold text-slate-900">
+            Valuer&apos;s Signature
+          </div>
+          <div className="text-xs text-slate-500">Anirudh Const. and Consultants</div>
         </div>
       </section>
 

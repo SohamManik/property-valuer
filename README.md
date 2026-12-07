@@ -1,10 +1,8 @@
-# ValuDesk — Case Management & Valuation Report Tool
+# Property Valuer — Case Management & Valuation Report Tool
 
-**Internship Project for Anirudh Constructions and Consultants**
+**Built for Anirudh Const. and Consultants**
 
-ValuDesk is a local full-stack web application for managing property valuation cases, calculating Fair Market Value (FMV), Realisable Value, and Distress Value using a pure Python valuation engine, and generating clean printable A4 valuation reports.
-
-> **Note:** This MVP runs locally in single-user mode using dummy/anonymised sample data. No real client names, addresses, or financial details are included.
+Property Valuer is a full-stack web application for managing property valuation cases, computing Fair Market Value (FMV), Realisable Value, and Distress Value in Indian Rupees (₹), and generating printable A4 valuation reports.
 
 ---
 
@@ -28,14 +26,14 @@ valudesk/
       valuation.py       # Pure valuation engine (no DB/FastAPI imports)
       config.py          # Firm defaults & economic life table
       crud.py            # DB CRUD operations & summary aggregation
-      seed_data.py       # 6 anonymised demo cases
+      seed_data.py       # 6 starter valuation cases
       routers/           # cases, valuation (/api/calculate), summary, dev (/api/seed, /api/health)
     tests/
       test_valuation.py  # Pure engine unit tests (worked example + edge cases)
-      test_api.py        # FastAPI integration tests
+      test_api.py        # FastAPI & database integration tests
   frontend/
     src/
-      lib/               # api.ts, format.ts (INR & Indian words), types.ts
+      lib/               # api.ts, format.ts (₹ INR & Indian words), types.ts
       hooks/             # useCases, useCase, useSummary, useCalculate
       components/        # Layout, SummaryStrip, CaseTable, ValuationPreviewCard, ReportView, etc.
       pages/             # CasesPage, CaseFormPage, ReportPage, NotFoundPage
@@ -71,9 +69,9 @@ npm run dev
 - App URL: http://localhost:5173
 - All `/api/*` calls are proxied by Vite to `http://localhost:8000`.
 
-### 3. Load Demo Data
+### 3. Populate Starter Records
 
-Click **"Load demo data"** on the empty Cases page, or call:
+Click **"Load Starter Cases"** on the empty Cases page, or call:
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:8000/api/seed
@@ -90,7 +88,7 @@ cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
 
-### Frontend Typecheck & Production Build
+### Frontend Typecheck, Build & Lint
 
 ```powershell
 cd frontend

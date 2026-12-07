@@ -33,27 +33,31 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
       value: String(summary?.total_cases ?? 0),
       sub: `${summary?.by_status?.Final ?? 0} final · ${summary?.by_status?.Submitted ?? 0} submitted`,
       icon: Briefcase,
-      iconBg: 'bg-sky-50 text-sky-700',
+      accent: 'border-t-slate-800',
+      iconBg: 'bg-slate-100 text-slate-700',
     },
     {
-      label: 'Total Fair Market Value',
+      label: 'Portfolio Fair Market Value',
       value: formatShortINR(summary?.total_fmv ?? 0),
       sub: formatINR(summary?.total_fmv ?? 0),
       icon: IndianRupee,
+      accent: 'border-t-emerald-600',
       iconBg: 'bg-emerald-50 text-emerald-700',
     },
     {
-      label: 'Avg Rate / sq ft',
-      value: `${formatINR(summary?.avg_rate_per_sqft ?? 0)}`,
-      sub: 'Across built-up properties',
+      label: 'Mean Rate / sq ft',
+      value: formatINR(summary?.avg_rate_per_sqft ?? 0),
+      sub: 'Across built-up properties (₹)',
       icon: TrendingUp,
-      iconBg: 'bg-indigo-50 text-indigo-700',
+      accent: 'border-t-sky-700',
+      iconBg: 'bg-sky-50 text-sky-700',
     },
     {
-      label: 'Pending Cases',
+      label: 'Pending Completion',
       value: String(summary?.pending_count ?? 0),
-      sub: 'Inspection Pending + Draft',
+      sub: 'Inspection Pending & Draft',
       icon: Clock,
+      accent: 'border-t-amber-600',
       iconBg: 'bg-amber-50 text-amber-700',
     },
   ]
@@ -63,16 +67,23 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
       {cards.map((item) => {
         const Icon = item.icon
         return (
-          <Card key={item.label} className="hover:border-slate-300/80 transition-colors">
+          <Card
+            key={item.label}
+            className={`border-t-2 ${item.accent} hover:shadow-sm transition-all`}
+          >
             <CardContent className="p-5 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">{item.label}</p>
-                <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 truncate">
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                  {item.label}
+                </p>
+                <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900 truncate">
                   {item.value}
                 </p>
                 <p className="mt-1 text-xs text-slate-500 truncate">{item.sub}</p>
               </div>
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${item.iconBg}`}>
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${item.iconBg}`}
+              >
                 <Icon className="h-5 w-5" />
               </div>
             </CardContent>

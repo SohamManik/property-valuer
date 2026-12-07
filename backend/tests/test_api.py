@@ -1,20 +1,21 @@
-"""Integration tests for ValuDesk FastAPI endpoints."""
+"""Integration tests for Property Valuer FastAPI endpoints and SQLite database persistence."""
 
 from collections.abc import Generator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
+from app.models import Case, Property, Valuation
 
 
 @pytest.fixture()
-def client(tmp_path: Path) -> Generator[TestClient, None, None]:
-    """Provide a TestClient backed by an isolated temporary SQLite database."""
+def db_session_factory(tmp_path: Path):
+    """Create an isolated SQLite database engine and sessionmaker."""
     db_path = tmp_path / "test_valudesk.db"
     engine = create_engine(
         f"sqlite:///{db_path.as_posix()}",
@@ -30,9 +31,18 @@ def client(tmp_path: Path) -> Generator[TestClient, None, None]:
 
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
     Base.metadata.create_all(bind=engine)
+    try:
+        yield TestingSessionLocal
+    finally:
+        engine.dispose()
+
+
+@pytest.fixture()
+def client(db_session_factory) -> Generator[TestClient, None, None]:
+    """Provide a TestClient wired to the isolated SQLite database."""
 
     def override_get_db() -> Generator[Session, None, None]:
-        db = TestingSessionLocal()
+        db = db_session_factory()
         try:
             yield db
         finally:
@@ -42,7 +52,6 @@ def client(tmp_path: Path) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def test_health_check(client: TestClient) -> None:
@@ -51,7 +60,7 @@ def test_health_check(client: TestClient) -> None:
     assert res.json() == {"status": "ok"}
 
 
-def test_seed_and_summary(client: TestClient) -> None:
+def test_seed_reset_and_summary(client: TestClient) -> None:
     seed_res = client.post("/api/seed")
     assert seed_res.status_code == 200
     assert seed_res.json()["seeded"] == 6
@@ -61,36 +70,48 @@ def test_seed_and_summary(client: TestClient) -> None:
     assert second_res.status_code == 200
     assert second_res.json()["seeded"] == 0
 
+    # Reset reloads cleanly
+    reset_res = client.post("/api/seed?reset=true")
+    assert reset_res.status_code == 200
+    assert reset_res.json()["seeded"] == 6
+
+    cases = client.get("/api/cases").json()
+    assert len(cases) == 6
+    assert all(c["case_no"].startswith("PV-") for c in cases)
+
     summary = client.get("/api/summary")
     assert summary.status_code == 200
     data = summary.json()
     assert data["total_cases"] == 6
     assert data["pending_count"] == 3
-    assert data["total_fmv"] > 0
+    assert data["total_fmv"] == 69_415_500.0
 
 
-def test_case_crud_flow_and_filters(client: TestClient) -> None:
+def test_case_crud_flow_search_and_cascade_delete(
+    client: TestClient,
+    db_session_factory,
+) -> None:
     payload = {
-        "client_name": "Demo Bank Branch Z",
+        "client_name": "Meridian Commercial Bank",
         "client_type": "Bank",
-        "bank_branch": "Test Branch",
+        "bank_branch": "Civil Lines Branch",
         "purpose": "Loan",
         "status": "Draft",
-        "assigned_to": "Valuer X",
+        "assigned_to": "Er. R. K. Sharma",
         "inspection_date": "2026-01-10",
         "due_date": "2026-01-15",
-        "remarks": "Worked example test case",
+        "remarks": "RCC residential unit with clear title",
         "property": {
-            "address": "Plot 1, Demo Colony",
-            "locality": "Demo Colony",
-            "city": "Sample City",
+            "address": "Plot 12, Shastri Nagar",
+            "locality": "Shastri Nagar",
+            "city": "Jaipur",
             "property_type": "Residential House",
             "plot_area": 2000,
             "built_up_area": 1500,
             "floors": 2,
             "age_years": 15,
             "construction_type": "RCC Framed",
-            "specifications": "RCC framed structure",
+            "specifications": "RCC framed structure with vitrified flooring",
         },
         "valuation_inputs": {
             "land_rate": 4500,
@@ -106,14 +127,21 @@ def test_case_crud_flow_and_filters(client: TestClient) -> None:
     assert create_res.status_code == 201
     created = create_res.json()
     case_id = created["id"]
+    assert created["case_no"].startswith("PV-")
     assert created["case_no"].endswith("-0001")
     assert created["valuation"]["fmv"] == 11_325_000.0
     assert created["valuation"]["depreciation_pct"] == 22.5
 
-    # Search & status filter
-    list_res = client.get("/api/cases", params={"search": "Demo Colony", "status": "Draft"})
-    assert list_res.status_code == 200
-    assert len(list_res.json()) == 1
+    # Search by locality, client_name, and case_no
+    assert len(client.get("/api/cases", params={"search": "Shastri", "status": "Draft"}).json()) == 1
+    assert len(client.get("/api/cases", params={"search": "Meridian"}).json()) == 1
+    assert len(client.get("/api/cases", params={"search": created["case_no"]}).json()) == 1
+    assert len(client.get("/api/cases", params={"status": "Final"}).json()) == 0
+
+    # Get single case
+    get_res = client.get(f"/api/cases/{case_id}")
+    assert get_res.status_code == 200
+    assert get_res.json()["property"]["locality"] == "Shastri Nagar"
 
     # Patch status
     patch_res = client.patch(f"/api/cases/{case_id}/status", json={"status": "Final"})
@@ -127,10 +155,15 @@ def test_case_crud_flow_and_filters(client: TestClient) -> None:
     assert put_res.json()["valuation"]["land_value"] == 10_000_000.0
     assert put_res.json()["valuation"]["fmv"] == 12_325_000.0
 
-    # Delete
+    # Delete and verify cascade removes Property & Valuation rows too
     del_res = client.delete(f"/api/cases/{case_id}")
     assert del_res.status_code == 200
     assert client.get(f"/api/cases/{case_id}").status_code == 404
+
+    with db_session_factory() as db:
+        assert db.scalar(select(func.count(Case.id))) == 0
+        assert db.scalar(select(func.count(Property.id))) == 0
+        assert db.scalar(select(func.count(Valuation.id))) == 0
 
 
 def test_calculate_and_validation_errors(client: TestClient) -> None:
@@ -163,3 +196,5 @@ def test_calculate_and_validation_errors(client: TestClient) -> None:
         },
     )
     assert bad_res.status_code == 422
+    assert client.get("/api/cases/99999").status_code == 404
+    assert client.delete("/api/cases/99999").status_code == 404

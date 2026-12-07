@@ -57,12 +57,12 @@ export function CasesPage() {
             Valuation Cases
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Track property inspections, calculate market valuations, and generate reports.
+            Manage property inspections, technical valuations, and client reports.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild>
+          <Button asChild className="bg-slate-900 hover:bg-sky-900">
             <Link to="/cases/new">
               <Plus className="h-4 w-4" />
               New Case
@@ -114,7 +114,7 @@ export function CasesPage() {
               <p className="text-sm text-slate-500 mt-1 max-w-md">
                 {casesQuery.error instanceof Error
                   ? casesQuery.error.message
-                  : 'Make sure the FastAPI backend is running on port 8000.'}
+                  : 'Ensure the API service is running on port 8000.'}
               </p>
               <Button
                 type="button"
@@ -136,7 +136,7 @@ export function CasesPage() {
                     No matching cases found
                   </h3>
                   <p className="text-sm text-slate-500 mt-1">
-                    Try adjusting your search query or status filter.
+                    Adjust your search criteria or status filter to view records.
                   </p>
                   <Button
                     type="button"
@@ -153,10 +153,10 @@ export function CasesPage() {
               ) : (
                 <>
                   <h3 className="text-base font-semibold text-slate-900">
-                    No valuation cases yet
+                    No valuation cases recorded
                   </h3>
                   <p className="text-sm text-slate-500 mt-1 max-w-md">
-                    Create your first case or load 6 anonymised demo cases to explore ValuDesk.
+                    Create a new valuation case or initialize starter portfolio records to begin.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                     <Button
@@ -166,9 +166,9 @@ export function CasesPage() {
                       onClick={() => seedMutation.mutate(false)}
                     >
                       <Database className="h-4 w-4" />
-                      {seedMutation.isPending ? 'Loading demo data...' : 'Load demo data'}
+                      {seedMutation.isPending ? 'Loading records...' : 'Load Starter Cases'}
                     </Button>
-                    <Button asChild>
+                    <Button asChild className="bg-slate-900 hover:bg-sky-900">
                       <Link to="/cases/new">
                         <Plus className="h-4 w-4" />
                         Create First Case

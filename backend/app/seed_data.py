@@ -1,4 +1,4 @@
-"""Six anonymised dummy cases covering varied statuses, client types, and property types."""
+"""Realistic starter valuation records covering varied statuses, client types, and property types."""
 
 from datetime import date, timedelta
 
@@ -10,31 +10,31 @@ from app.models import Case
 from app.schemas import CaseCreate, PropertyCreate, ValuationInputs
 
 
-def get_dummy_cases() -> list[CaseCreate]:
-    """Return 6 fictional valuation cases for demo and testing."""
+def get_starter_cases() -> list[CaseCreate]:
+    """Return 6 realistic valuation cases across residential, flat, plot, and commercial assets."""
     today = date.today()
     return [
         CaseCreate(
-            client_name="Demo Bank Branch A",
+            client_name="Deccan Mercantile Bank",
             client_type="Bank",
-            bank_branch="Main Market Branch",
+            bank_branch="M.I. Road Branch",
             purpose="Loan",
             status="Final",
-            assigned_to="Valuer A",
+            assigned_to="Er. R. K. Sharma",
             inspection_date=today - timedelta(days=5),
             due_date=today + timedelta(days=3),
-            remarks="Standard residential mortgage valuation; clear title documents inspected.",
+            remarks="Two-storey RCC residence in an established residential colony. Physical inspection completed; title chain and approved plan verified.",
             property=PropertyCreate(
-                address="Plot 14, Lane 3, Green Park Colony",
-                locality="Green Park Colony",
-                city="Sample City",
+                address="Plot 42, Lane 3, Vaishali Nagar",
+                locality="Vaishali Nagar",
+                city="Jaipur",
                 property_type="Residential House",
                 plot_area=2000,
                 built_up_area=1500,
                 floors=2,
                 age_years=15,
                 construction_type="RCC Framed",
-                specifications="Vitrified tile flooring, teakwood main door, modular kitchen, good maintenance.",
+                specifications="Vitrified tile flooring, teakwood main door, modular kitchen, well-maintained exterior.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=4500,
@@ -46,26 +46,26 @@ def get_dummy_cases() -> list[CaseCreate]:
             ),
         ),
         CaseCreate(
-            client_name="Sample Client 1",
+            client_name="Rajeshwar Prasad Gupta",
             client_type="Individual",
             bank_branch=None,
             purpose="Sale/Purchase",
             status="Draft",
-            assigned_to="Valuer B",
+            assigned_to="Er. A. Kulkarni",
             inspection_date=today - timedelta(days=2),
             due_date=today + timedelta(days=5),
-            remarks="Newly completed residential unit; occupancy certificate verified.",
+            remarks="Newly constructed 3 BHK apartment unit with lift and covered parking. Occupancy certificate inspected on site.",
             property=PropertyCreate(
-                address="Apartment 402, Block B, Lake View Enclave",
+                address="Flat 402, Emerald Residency, Lake View Enclave",
                 locality="Lake View Enclave",
-                city="Sample City",
+                city="Bhopal",
                 property_type="Flat/Apartment",
                 plot_area=420,
                 built_up_area=1350,
                 floors=1,
                 age_years=0,
                 construction_type="RCC Framed",
-                specifications="Granite countertops, UPVC windows, vitrified flooring, lift access.",
+                specifications="Granite kitchen platform, UPVC windows, vitrified flooring, passenger lift.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=5200,
@@ -77,26 +77,26 @@ def get_dummy_cases() -> list[CaseCreate]:
             ),
         ),
         CaseCreate(
-            client_name="Demo Housing Finance Ltd",
+            client_name="Kaveri Housing Finance Ltd.",
             client_type="Bank",
             bank_branch="Regional Credit Hub",
             purpose="Loan",
             status="Submitted",
-            assigned_to="Valuer A",
+            assigned_to="Er. R. K. Sharma",
             inspection_date=today - timedelta(days=10),
             due_date=today - timedelta(days=1),
-            remarks="Open residential plot; boundary walls demarcated on all four sides.",
+            remarks="Vacant residential corner plot with boundary wall demarcation on all four sides and 30 ft paved approach road.",
             property=PropertyCreate(
-                address="Plot 88, Sector 12",
-                locality="Sector 12",
-                city="Sample City",
+                address="Plot 88, Block C, Sector 14",
+                locality="Sector 14",
+                city="Udaipur",
                 property_type="Plot",
                 plot_area=2400,
                 built_up_area=0,
                 floors=1,
                 age_years=0,
                 construction_type="RCC Framed",
-                specifications="Levelled vacant residential plot with 30 ft paved road frontage.",
+                specifications="Levelled vacant residential plot with stone masonry boundary wall and MS gate.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=3800,
@@ -108,26 +108,26 @@ def get_dummy_cases() -> list[CaseCreate]:
             ),
         ),
         CaseCreate(
-            client_name="Sample Client 2",
+            client_name="Meenakshi Deshmukh",
             client_type="Individual",
             bank_branch=None,
             purpose="Partition",
             status="Inspection Pending",
-            assigned_to="Valuer C",
+            assigned_to="Er. S. Verma",
             inspection_date=None,
             due_date=today + timedelta(days=7),
-            remarks="Older semi-pucca house exceeding economic life; depreciation capped at 90%.",
+            remarks="Older semi-pucca residential unit exceeding standard economic life; depreciation capped with 10% residual value floor.",
             property=PropertyCreate(
-                address="House 29, Old Lane, Model Town",
-                locality="Model Town",
-                city="Sample City",
+                address="House 29, Old Station Lane, Civil Lines",
+                locality="Civil Lines",
+                city="Nagpur",
                 property_type="Residential House",
                 plot_area=1800,
                 built_up_area=1100,
                 floors=1,
                 age_years=40,
                 construction_type="Semi-Pucca",
-                specifications="Brick masonry with cement sheet roofing and plain cement flooring.",
+                specifications="Brick masonry walls, AC sheet roofing, and IPS cement flooring.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=4000,
@@ -139,26 +139,26 @@ def get_dummy_cases() -> list[CaseCreate]:
             ),
         ),
         CaseCreate(
-            client_name="Sample Logistics Co",
+            client_name="Vardhman Logistics Pvt. Ltd.",
             client_type="Company",
-            bank_branch="Demo Bank Corporate Branch",
+            bank_branch="Deccan Mercantile Bank — Corporate Branch",
             purpose="Insurance",
             status="Final",
-            assigned_to="Valuer B",
+            assigned_to="Er. A. Kulkarni",
             inspection_date=today - timedelta(days=6),
             due_date=today + timedelta(days=2),
-            remarks="Commercial showroom & office complex on arterial road.",
+            remarks="Three-storey commercial showroom and office complex situated on main industrial arterial road.",
             property=PropertyCreate(
-                address="SCO 19, Industrial Area Phase 1",
-                locality="Industrial Area Phase 1",
-                city="Sample City",
+                address="SCO 19, Industrial Area Phase II",
+                locality="Industrial Area Phase II",
+                city="Indore",
                 property_type="Commercial",
                 plot_area=3000,
                 built_up_area=4200,
                 floors=3,
                 age_years=10,
                 construction_type="RCC Framed",
-                specifications="Glass facade, central HVAC ducting, heavy-duty tiled flooring.",
+                specifications="Toughened glass facade, central HVAC ducting, heavy-duty vitrified flooring.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=6000,
@@ -170,26 +170,26 @@ def get_dummy_cases() -> list[CaseCreate]:
             ),
         ),
         CaseCreate(
-            client_name="Demo Co-op Credit Society",
+            client_name="Sahyadri Co-op Credit Society",
             client_type="Other",
             bank_branch="Station Road Desk",
             purpose="Legal",
             status="Draft",
-            assigned_to="Valuer C",
+            assigned_to="Er. S. Verma",
             inspection_date=today - timedelta(days=3),
             due_date=today + timedelta(days=4),
-            remarks="Load-bearing two-storey residence near transit corridor.",
+            remarks="Two-storey load-bearing residential building near transit corridor; structural condition satisfactory.",
             property=PropertyCreate(
                 address="House 105, Station Road",
                 locality="Station Road",
-                city="Sample City",
+                city="Pune",
                 property_type="Residential House",
                 plot_area=1500,
                 built_up_area=1800,
                 floors=2,
                 age_years=25,
                 construction_type="Load Bearing",
-                specifications="Burnt clay brick walls, mosaic flooring, timber joinery.",
+                specifications="Burnt clay brick walls, mosaic tile flooring, seasoned timber joinery.",
             ),
             valuation_inputs=ValuationInputs(
                 land_rate=4800,
@@ -204,7 +204,7 @@ def get_dummy_cases() -> list[CaseCreate]:
 
 
 def seed_database(db: Session, reset: bool = False) -> tuple[int, str]:
-    """Load the 6 dummy cases into the database if empty, or reset first when requested."""
+    """Load the 6 starter cases into the database if empty, or reset first when requested."""
     existing = crud.count_cases(db)
     if existing > 0 and not reset:
         return 0, f"Database already contains {existing} cases. Pass reset=true to reload."
@@ -213,8 +213,8 @@ def seed_database(db: Session, reset: bool = False) -> tuple[int, str]:
         db.execute(delete(Case))
         db.commit()
 
-    cases = get_dummy_cases()
+    cases = get_starter_cases()
     for payload in cases:
         crud.create_case(db, payload)
 
-    return len(cases), f"Seeded {len(cases)} dummy valuation cases."
+    return len(cases), f"Loaded {len(cases)} valuation cases."

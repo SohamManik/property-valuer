@@ -15,9 +15,9 @@ def _utc_now() -> datetime:
 
 
 def generate_case_no(db: Session) -> str:
-    """Generate the next sequential case number in VD-{year}-{4-digit} format."""
+    """Generate the next sequential case number in PV-{year}-{4-digit} format."""
     year = datetime.now(timezone.utc).year
-    prefix = f"VD-{year}-"
+    prefix = f"PV-{year}-"
     existing_nos = db.scalars(
         select(Case.case_no).where(Case.case_no.like(f"{prefix}%"))
     ).all()

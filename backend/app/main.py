@@ -1,4 +1,4 @@
-"""FastAPI application entry point for ValuDesk."""
+"""FastAPI application entry point for Property Valuer."""
 
 from contextlib import asynccontextmanager
 

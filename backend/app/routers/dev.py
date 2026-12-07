@@ -1,4 +1,4 @@
-"""Health check and demo seed endpoints."""
+"""Health check and database initialization endpoints."""
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
@@ -17,9 +17,9 @@ def health_check() -> dict[str, str]:
 
 @router.post("/seed")
 def seed_endpoint(
-    reset: bool = Query(default=False, description="Clear existing cases and re-seed demo data"),
+    reset: bool = Query(default=False, description="Clear existing cases and reload starter records"),
     db: Session = Depends(get_db),
 ) -> dict[str, int | str]:
-    """Load 6 anonymised demo valuation cases."""
+    """Populate starter valuation cases."""
     seeded, message = seed_database(db, reset=reset)
     return {"seeded": seeded, "message": message}

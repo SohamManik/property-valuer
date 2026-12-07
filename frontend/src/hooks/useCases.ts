@@ -82,13 +82,13 @@ export function useSeedDemoData() {
       queryClient.invalidateQueries({ queryKey: ['cases'] })
       queryClient.invalidateQueries({ queryKey: ['summary'] })
       if (res.seeded > 0) {
-        toast.success(`Loaded ${res.seeded} demo valuation cases`)
+        toast.success(`Loaded ${res.seeded} valuation cases`)
       } else {
         toast.info(res.message)
       }
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to load demo data')
+      toast.error(err.message || 'Failed to load starter cases')
     },
   })
 }

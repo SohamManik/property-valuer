@@ -1,7 +1,7 @@
-"""Firm configuration and default valuation parameters for ValuDesk."""
+"""Firm configuration and default valuation parameters."""
 
-FIRM_NAME = "Anirudh Constructions and Consultants"
-APP_NAME = "ValuDesk"
+FIRM_NAME = "Anirudh Const. and Consultants"
+APP_NAME = "Property Valuer"
 
 ECONOMIC_LIFE_BY_CONSTRUCTION: dict[str, int] = {
     "RCC Framed": 60,
