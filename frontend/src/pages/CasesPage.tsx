@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { CaseTable } from '@/components/CaseTable'
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog'
+import { StatusBreakdownCard } from '@/components/StatusBreakdownCard'
 import { SummaryStrip } from '@/components/SummaryStrip'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -71,6 +72,8 @@ export function CasesPage() {
       </div>
 
       <SummaryStrip summary={summaryQuery.data} isLoading={summaryQuery.isLoading} />
+
+      <StatusBreakdownCard summary={summaryQuery.data} />
 
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
