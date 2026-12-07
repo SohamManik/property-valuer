@@ -1,0 +1,750 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowLeft, FileText, Loader2, Save } from 'lucide-react'
+import { useEffect, useMemo, useRef } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { z } from 'zod'
+
+import { ValuationPreviewCard } from '@/components/ValuationPreviewCard'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Textarea } from '@/components/ui/textarea'
+import { useCalculate } from '@/hooks/useCalculate'
+import { useCase } from '@/hooks/useCase'
+import { useCreateCase, useUpdateCase } from '@/hooks/useCases'
+import {
+  CASE_PURPOSES,
+  CASE_STATUSES,
+  CLIENT_TYPES,
+  CONSTRUCTION_TYPES,
+  ECONOMIC_LIFE_BY_CONSTRUCTION,
+  PROPERTY_TYPES,
+  type CasePayload,
+  type ConstructionType,
+} from '@/lib/types'
+
+const caseFormSchema = z.object({
+  client_name: z.string().trim().min(1, 'Client name is required').max(200),
+  client_type: z.enum(['Bank', 'Individual', 'Company', 'Other']),
+  bank_branch: z.string().max(200),
+  purpose: z.enum([
+    'Loan',
+    'Sale/Purchase',
+    'Insurance',
+    'Partition',
+    'Legal',
+    'Tax',
+    'Other',
+  ]),
+  status: z.enum(['Inspection Pending', 'Draft', 'Final', 'Submitted']),
+  assigned_to: z.string().max(150),
+  inspection_date: z.string(),
+  due_date: z.string(),
+  remarks: z.string(),
+
+  address: z.string().trim().min(1, 'Property address is required').max(500),
+  locality: z.string().trim().min(1, 'Locality is required').max(150),
+  city: z.string().max(100),
+  property_type: z.enum([
+    'Residential House',
+    'Flat/Apartment',
+    'Plot',
+    'Commercial',
+    'Industrial',
+  ]),
+  plot_area: z.number({ message: 'Enter valid plot area' }).gt(0, 'Plot area must be > 0'),
+  built_up_area: z.number({ message: 'Enter valid built-up area' }).min(0, 'Cannot be negative'),
+  floors: z.number({ message: 'Enter floors' }).int('Whole number').min(1, 'At least 1 floor'),
+  age_years: z.number({ message: 'Enter age' }).min(0, 'Cannot be negative'),
+  construction_type: z.enum(['RCC Framed', 'Load Bearing', 'Semi-Pucca', 'Kachha']),
+  specifications: z.string(),
+
+  land_rate: z.number({ message: 'Enter land rate' }).min(0, 'Cannot be negative'),
+  construction_rate: z.number({ message: 'Enter construction rate' }).min(0, 'Cannot be negative'),
+  total_economic_life: z
+    .number({ message: 'Enter economic life' })
+    .int('Whole number')
+    .gt(0, 'Must be > 0')
+    .max(200, 'Max 200 years'),
+  residual_pct: z.number({ message: 'Enter residual %' }).min(0).max(100),
+  realisable_pct: z.number({ message: 'Enter realisable %' }).min(0).max(100),
+  distress_pct: z.number({ message: 'Enter distress %' }).min(0).max(100),
+})
+
+type CaseFormValues = z.infer<typeof caseFormSchema>
+
+const DEFAULT_VALUES: CaseFormValues = {
+  client_name: '',
+  client_type: 'Bank',
+  bank_branch: '',
+  purpose: 'Loan',
+  status: 'Draft',
+  assigned_to: '',
+  inspection_date: '',
+  due_date: '',
+  remarks: '',
+
+  address: '',
+  locality: '',
+  city: '',
+  property_type: 'Residential House',
+  plot_area: 2000,
+  built_up_area: 1500,
+  floors: 1,
+  age_years: 0,
+  construction_type: 'RCC Framed',
+  specifications: '',
+
+  land_rate: 4500,
+  construction_rate: 2000,
+  total_economic_life: 60,
+  residual_pct: 10,
+  realisable_pct: 90,
+  distress_pct: 80,
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null
+  return <p className="mt-1 text-xs text-red-600">{message}</p>
+}
+
+export function CaseFormPage() {
+  const { id } = useParams<{ id: string }>()
+  const isEdit = Boolean(id)
+  const navigate = useNavigate()
+  const redirectModeRef = useRef<'list' | 'report'>('list')
+
+  const caseQuery = useCase(id)
+  const createMutation = useCreateCase()
+  const updateMutation = useUpdateCase(id ?? '')
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<CaseFormValues>({
+    resolver: zodResolver(caseFormSchema),
+    defaultValues: DEFAULT_VALUES,
+  })
+
+  useEffect(() => {
+    if (isEdit && caseQuery.data) {
+      const c = caseQuery.data
+      reset({
+        client_name: c.client_name,
+        client_type: c.client_type,
+        bank_branch: c.bank_branch ?? '',
+        purpose: c.purpose,
+        status: c.status,
+        assigned_to: c.assigned_to ?? '',
+        inspection_date: c.inspection_date ?? '',
+        due_date: c.due_date ?? '',
+        remarks: c.remarks ?? '',
+
+        address: c.property.address,
+        locality: c.property.locality,
+        city: c.property.city ?? '',
+        property_type: c.property.property_type,
+        plot_area: c.property.plot_area,
+        built_up_area: c.property.built_up_area,
+        floors: c.property.floors,
+        age_years: c.property.age_years,
+        construction_type: c.property.construction_type,
+        specifications: c.property.specifications ?? '',
+
+        land_rate: c.valuation.land_rate,
+        construction_rate: c.valuation.construction_rate,
+        total_economic_life: c.valuation.total_economic_life,
+        residual_pct: c.valuation.residual_pct,
+        realisable_pct: c.valuation.realisable_pct,
+        distress_pct: c.valuation.distress_pct,
+      })
+    }
+  }, [isEdit, caseQuery.data, reset])
+
+  const watchedPlotArea = watch('plot_area')
+  const watchedBuiltUpArea = watch('built_up_area')
+  const watchedAgeYears = watch('age_years')
+  const watchedPropertyType = watch('property_type')
+  const watchedLandRate = watch('land_rate')
+  const watchedConstructionRate = watch('construction_rate')
+  const watchedTotalEconomicLife = watch('total_economic_life')
+  const watchedResidualPct = watch('residual_pct')
+  const watchedRealisablePct = watch('realisable_pct')
+  const watchedDistressPct = watch('distress_pct')
+
+  const calcRequest = useMemo(
+    () => ({
+      plot_area: Number(watchedPlotArea),
+      built_up_area: Number(watchedBuiltUpArea),
+      age_years: Number(watchedAgeYears),
+      land_rate: Number(watchedLandRate),
+      construction_rate: Number(watchedConstructionRate),
+      total_economic_life: Number(watchedTotalEconomicLife),
+      residual_pct: Number(watchedResidualPct),
+      realisable_pct: Number(watchedRealisablePct),
+      distress_pct: Number(watchedDistressPct),
+    }),
+    [
+      watchedPlotArea,
+      watchedBuiltUpArea,
+      watchedAgeYears,
+      watchedLandRate,
+      watchedConstructionRate,
+      watchedTotalEconomicLife,
+      watchedResidualPct,
+      watchedRealisablePct,
+      watchedDistressPct,
+    ],
+  )
+
+  const preview = useCalculate(calcRequest, 400)
+
+  const toPayload = (values: CaseFormValues): CasePayload => ({
+    client_name: values.client_name,
+    client_type: values.client_type,
+    bank_branch: values.bank_branch.trim() || null,
+    purpose: values.purpose,
+    status: values.status,
+    assigned_to: values.assigned_to.trim(),
+    inspection_date: values.inspection_date || null,
+    due_date: values.due_date || null,
+    remarks: values.remarks.trim() || null,
+    property: {
+      address: values.address,
+      locality: values.locality,
+      city: values.city.trim(),
+      property_type: values.property_type,
+      plot_area: values.plot_area,
+      built_up_area: values.built_up_area,
+      floors: values.floors,
+      age_years: values.age_years,
+      construction_type: values.construction_type,
+      specifications: values.specifications.trim() || null,
+    },
+    valuation_inputs: {
+      land_rate: values.land_rate,
+      construction_rate: values.construction_rate,
+      total_economic_life: values.total_economic_life,
+      residual_pct: values.residual_pct,
+      realisable_pct: values.realisable_pct,
+      distress_pct: values.distress_pct,
+    },
+  })
+
+  const onSubmit = (values: CaseFormValues) => {
+    const payload = toPayload(values)
+    const mode = redirectModeRef.current
+
+    if (isEdit) {
+      updateMutation.mutate(payload, {
+        onSuccess: (saved) => {
+          navigate(mode === 'report' ? `/cases/${saved.id}/report` : '/')
+        },
+      })
+    } else {
+      createMutation.mutate(payload, {
+        onSuccess: (saved) => {
+          navigate(mode === 'report' ? `/cases/${saved.id}/report` : '/')
+        },
+      })
+    }
+  }
+
+  const isSaving = createMutation.isPending || updateMutation.isPending
+
+  if (isEdit && caseQuery.isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    )
+  }
+
+  if (isEdit && caseQuery.isError) {
+    return (
+      <div className="rounded-xl border border-red-200 bg-white p-8 text-center">
+        <h2 className="text-lg font-semibold text-slate-900">Unable to load case</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          {caseQuery.error instanceof Error ? caseQuery.error.message : 'Case not found.'}
+        </p>
+        <Button asChild variant="outline" className="mt-4">
+          <Link to="/">Back to Cases</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 mb-1"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Cases
+          </Link>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            {isEdit ? `Edit Case ${caseQuery.data?.case_no ?? ''}` : 'New Valuation Case'}
+          </h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Enter case metadata, property measurements, and valuation rates.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-7 xl:col-span-8">
+          {/* 1) Case Details */}
+          <Card>
+            <CardHeader>
+              <CardTitle>1. Case Details</CardTitle>
+              <CardDescription>Client information, purpose, and tracking dates.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Label htmlFor="client_name">Client Name *</Label>
+                <Input
+                  id="client_name"
+                  placeholder="e.g., Demo Bank Branch A or Sample Client 1"
+                  className="mt-1.5"
+                  {...register('client_name')}
+                />
+                <FieldError message={errors.client_name?.message} />
+              </div>
+
+              <div>
+                <Label>Client Type *</Label>
+                <Controller
+                  control={control}
+                  name="client_type"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CLIENT_TYPES.map((t) => (
+                          <SelectItem key={t} value={t}>
+                            {t}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError message={errors.client_type?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="bank_branch">Bank / Branch (Optional)</Label>
+                <Input
+                  id="bank_branch"
+                  placeholder="e.g., Main Market Branch"
+                  className="mt-1.5"
+                  {...register('bank_branch')}
+                />
+                <FieldError message={errors.bank_branch?.message} />
+              </div>
+
+              <div>
+                <Label>Purpose *</Label>
+                <Controller
+                  control={control}
+                  name="purpose"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CASE_PURPOSES.map((p) => (
+                          <SelectItem key={p} value={p}>
+                            {p}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError message={errors.purpose?.message} />
+              </div>
+
+              <div>
+                <Label>Status *</Label>
+                <Controller
+                  control={control}
+                  name="status"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CASE_STATUSES.map((s) => (
+                          <SelectItem key={s} value={s}>
+                            {s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError message={errors.status?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="assigned_to">Assigned Valuer</Label>
+                <Input
+                  id="assigned_to"
+                  placeholder="e.g., Valuer A"
+                  className="mt-1.5"
+                  {...register('assigned_to')}
+                />
+                <FieldError message={errors.assigned_to?.message} />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="inspection_date">Inspection Date</Label>
+                  <Input
+                    id="inspection_date"
+                    type="date"
+                    className="mt-1.5"
+                    {...register('inspection_date')}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="due_date">Due Date</Label>
+                  <Input
+                    id="due_date"
+                    type="date"
+                    className="mt-1.5"
+                    {...register('due_date')}
+                  />
+                </div>
+              </div>
+
+              <div className="sm:col-span-2">
+                <Label htmlFor="remarks">Valuer Remarks</Label>
+                <Textarea
+                  id="remarks"
+                  placeholder="Observations on title documents, site condition, or marketability..."
+                  className="mt-1.5"
+                  {...register('remarks')}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 2) Property Details */}
+          <Card>
+            <CardHeader>
+              <CardTitle>2. Property Details</CardTitle>
+              <CardDescription>Location, dimensions, age, and construction type.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Label htmlFor="address">Property Address *</Label>
+                <Input
+                  id="address"
+                  placeholder="e.g., Plot 14, Lane 3, Green Park Colony"
+                  className="mt-1.5"
+                  {...register('address')}
+                />
+                <FieldError message={errors.address?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="locality">Locality *</Label>
+                <Input
+                  id="locality"
+                  placeholder="e.g., Green Park Colony"
+                  className="mt-1.5"
+                  {...register('locality')}
+                />
+                <FieldError message={errors.locality?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="city">City</Label>
+                <Input
+                  id="city"
+                  placeholder="e.g., Sample City"
+                  className="mt-1.5"
+                  {...register('city')}
+                />
+                <FieldError message={errors.city?.message} />
+              </div>
+
+              <div>
+                <Label>Property Type *</Label>
+                <Controller
+                  control={control}
+                  name="property_type"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PROPERTY_TYPES.map((pt) => (
+                          <SelectItem key={pt} value={pt}>
+                            {pt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError message={errors.property_type?.message} />
+              </div>
+
+              <div>
+                <Label>Construction Type *</Label>
+                <Controller
+                  control={control}
+                  name="construction_type"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(val) => {
+                        const ct = val as ConstructionType
+                        field.onChange(ct)
+                        setValue('total_economic_life', ECONOMIC_LIFE_BY_CONSTRUCTION[ct], {
+                          shouldValidate: true,
+                        })
+                      }}
+                    >
+                      <SelectTrigger className="mt-1.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CONSTRUCTION_TYPES.map((ct) => (
+                          <SelectItem key={ct} value={ct}>
+                            {ct} ({ECONOMIC_LIFE_BY_CONSTRUCTION[ct]} yrs)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError message={errors.construction_type?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="plot_area">Plot Area (sq ft) *</Label>
+                <Input
+                  id="plot_area"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('plot_area', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.plot_area?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="built_up_area">Built-Up Area (sq ft) *</Label>
+                <Input
+                  id="built_up_area"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('built_up_area', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.built_up_area?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="floors">Number of Floors *</Label>
+                <Input
+                  id="floors"
+                  type="number"
+                  step="1"
+                  className="mt-1.5"
+                  {...register('floors', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.floors?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="age_years">Building Age (years) *</Label>
+                <Input
+                  id="age_years"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('age_years', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.age_years?.message} />
+              </div>
+
+              <div className="sm:col-span-2">
+                <Label htmlFor="specifications">Specifications (Optional)</Label>
+                <Textarea
+                  id="specifications"
+                  placeholder="Flooring, joinery, finishing, amenities..."
+                  className="mt-1.5"
+                  {...register('specifications')}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 3) Valuation Inputs */}
+          <Card>
+            <CardHeader>
+              <CardTitle>3. Valuation Inputs</CardTitle>
+              <CardDescription>
+                Rates and depreciation parameters. Economic life auto-fills from construction type
+                and can be overridden.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="land_rate">Land Rate (INR / sq ft) *</Label>
+                <Input
+                  id="land_rate"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('land_rate', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.land_rate?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="construction_rate">Construction Rate (INR / sq ft) *</Label>
+                <Input
+                  id="construction_rate"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('construction_rate', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.construction_rate?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="total_economic_life">Total Economic Life (yrs) *</Label>
+                <Input
+                  id="total_economic_life"
+                  type="number"
+                  step="1"
+                  className="mt-1.5"
+                  {...register('total_economic_life', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.total_economic_life?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="residual_pct">Residual Value (%)</Label>
+                <Input
+                  id="residual_pct"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('residual_pct', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.residual_pct?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="realisable_pct">Realisable Value (% of FMV)</Label>
+                <Input
+                  id="realisable_pct"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('realisable_pct', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.realisable_pct?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="distress_pct">Distress Value (% of FMV)</Label>
+                <Input
+                  id="distress_pct"
+                  type="number"
+                  step="any"
+                  className="mt-1.5"
+                  {...register('distress_pct', { valueAsNumber: true })}
+                />
+                <FieldError message={errors.distress_pct?.message} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Actions */}
+          <div className="flex flex-wrap items-center justify-end gap-3 pb-4">
+            <Button type="button" variant="outline" asChild disabled={isSaving}>
+              <Link to="/">Cancel</Link>
+            </Button>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={isSaving}
+              onClick={() => {
+                redirectModeRef.current = 'list'
+              }}
+            >
+              {isSaving && redirectModeRef.current === 'list' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Save
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSaving}
+              onClick={() => {
+                redirectModeRef.current = 'report'
+              }}
+            >
+              {isSaving && redirectModeRef.current === 'report' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <FileText className="h-4 w-4" />
+              )}
+              Save and View Report
+            </Button>
+          </div>
+        </div>
+
+        {/* Sticky Preview Column */}
+        <div className="lg:col-span-5 xl:col-span-4">
+          <ValuationPreviewCard
+            result={preview.data}
+            isCalculating={preview.isCalculating}
+            error={preview.error}
+            propertyType={watchedPropertyType}
+            plotArea={Number.isFinite(Number(watchedPlotArea)) ? Number(watchedPlotArea) : 0}
+            builtUpArea={
+              Number.isFinite(Number(watchedBuiltUpArea)) ? Number(watchedBuiltUpArea) : 0
+            }
+          />
+        </div>
+      </form>
+    </div>
+  )
+}
