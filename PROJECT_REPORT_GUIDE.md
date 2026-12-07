@@ -230,32 +230,32 @@ All endpoints are mounted under `/api` (Swagger UI available at `/docs`):
 
 ---
 
-## 9. Running on Another Machine (Presentation Setup)
+## 9. Running Locally (`C:\property-valuer`)
 
-Prerequisites on the target laptop: **Python 3.11+** and **Node.js 18+ (with npm)**.
+Prerequisites: **Python 3.11+** and **Node.js 18+ (with npm)**.
 
-### First-Time Setup (Run Once After Extracting the Zip)
+### First-Time Setup (If Recreating Environments)
 1. **Backend dependencies:**
    ```powershell
-   cd valudesk\backend
+   cd C:\property-valuer\backend
    python -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 2. **Frontend dependencies:**
    ```powershell
-   cd valudesk\frontend
+   cd C:\property-valuer\frontend
    npm install
    ```
 
 ### Starting Both Servers (Two Separate PowerShell Terminals)
 - **Terminal 1 — Backend (port `8000`):**
   ```powershell
-  cd valudesk\backend
+  cd C:\property-valuer\backend
   .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
   ```
 - **Terminal 2 — Frontend (port `5173`):**
   ```powershell
-  cd valudesk\frontend
+  cd C:\property-valuer\frontend
   npm run dev
   ```
 - Open **http://localhost:5173** in Chrome/Edge (and **http://localhost:8000/docs** to demo the FastAPI Swagger UI).
