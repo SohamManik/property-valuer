@@ -78,7 +78,7 @@ npm --version
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Sohammanik/property-valuer.git
+git clone https://github.com/SohamManik/property-valuer.git
 cd property-valuer
 ```
 
