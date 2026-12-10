@@ -2,95 +2,188 @@
 
 **Built for Anirudh Const. and Consultants**
 
-Property Valuer is a full-stack web application for managing property valuation cases, computing Fair Market Value (FMV), Realisable Value, and Distress Value in Indian Rupees (₹), and generating printable A4 valuation reports.
+Property Valuer is a full-stack local web application for managing property valuation cases, computing Fair Market Value (FMV), Realisable Value, and Distress Value in Indian Rupees (`₹`), and generating print-ready A4 valuation reports.
+
+---
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Prerequisites (First-Time Setup on Any Computer)](#prerequisites-first-time-setup-on-any-computer)
+- [Step-by-Step Installation & Setup](#step-by-step-installation--setup)
+- [Starting the Application](#starting-the-application)
+- [Loading Starter Cases](#loading-starter-cases)
+- [Running Tests & Checks](#running-tests--checks)
+- [API Endpoints](#api-endpoints)
+- [Valuation Formula Summary](#valuation-formula-summary)
+- [Project Structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+- [Future Scope](#future-scope)
+
+---
+
+## Key Features
+
+- **Case Management Dashboard:** Create, view, edit, search (by case number, client, or locality), filter by status, and delete valuation cases with cascading database cleanup.
+- **Portfolio Summary & Chart:** Live KPI cards showing Total Cases, Portfolio FMV (`₹`), Mean Rate per sq ft, Pending Cases, and a workflow status chart.
+- **Pure Python Valuation Engine:** All financial calculations run on the backend (`backend/app/valuation.py`), separated from database and HTTP code and covered by unit tests.
+- **Live Debounced Valuation Preview:** Form updates compute Land Value, Replacement Cost, Straight-Line Depreciation (capped at residual floor), Building Value, FMV, Realisable Value, and Distress Value as you type.
+- **Area Unit Converter (`sq ft` Default):** All inputs and calculations default to `sq ft`, with an inline converter modal to convert from Square Yards (`sq yd` / gaj) or Square Metres (`sq m`) directly into `sq ft`.
+- **Locality Rate Benchmarks:** Typing a locality automatically surfaces average Land and Construction rates (`₹ / sq ft`) from past records in that locality with one-click fill buttons.
+- **Printable A4 Valuation Report:** Includes firm letterhead, client/case details, Documents Inspected chips, calculation schedule, Asset Value Composition bar (Land vs. Building share %), Indian-system Rupee words (*Crore / Lakh / Thousand*), valuer remarks, signature block, and browser **Print / Save as PDF**.
 
 ---
 
 ## Tech Stack
 
-- **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2.x, SQLite (`backend/valudesk.db`), Pydantic v2, Uvicorn, Pytest
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Radix/shadcn-style UI components, React Router, TanStack Query, React Hook Form + Zod, Recharts, Sonner, Lucide Icons
+| Layer | Technologies |
+|---|---|
+| **Backend** | Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.x, SQLite (`backend/valudesk.db`), Pydantic v2, Pytest, HTTPX |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI, React Router, TanStack Query, React Hook Form + Zod, Recharts, Lucide Icons, Sonner |
 
 ---
 
-## Project Structure
+## Prerequisites (First-Time Setup on Any Computer)
 
-```text
-valudesk/
-  backend/
-    app/
-      main.py            # FastAPI app, CORS, startup table creation
-      database.py        # SQLAlchemy engine & session (DATABASE_URL env var, SQLite default)
-      models.py          # Case, Property, Valuation ORM models
-      schemas.py         # Pydantic v2 validation schemas
-      valuation.py       # Pure valuation engine (no DB/FastAPI imports)
-      config.py          # Firm defaults & economic life table
-      crud.py            # DB CRUD operations & summary aggregation
-      seed_data.py       # 6 starter valuation cases
-      routers/           # cases, valuation (/api/calculate), summary, dev (/api/seed, /api/health)
-    tests/
-      test_valuation.py  # Pure engine unit tests (worked example + edge cases)
-      test_api.py        # FastAPI & database integration tests
-  frontend/
-    src/
-      lib/               # api.ts, format.ts (₹ INR & Indian words), types.ts
-      hooks/             # useCases, useCase, useSummary, useCalculate
-      components/        # Layout, SummaryStrip, CaseTable, ValuationPreviewCard, ReportView, etc.
-      pages/             # CasesPage, CaseFormPage, ReportPage, NotFoundPage
+If your computer does not already have **Git**, **Python**, and **Node.js** installed, install them first:
+
+### Windows 10 / 11
+1. **Git:** Download from [git-scm.com/download/win](https://git-scm.com/download/win) (or run `winget install Git.Git`).
+2. **Python 3.11+:** Download from [python.org/downloads](https://www.python.org/downloads/) — **check "Add python.exe to PATH"** during installation (or run `winget install Python.Python.3.12`).
+3. **Node.js 18+ (LTS):** Download from [nodejs.org](https://nodejs.org/) (includes `npm`, or run `winget install OpenJS.NodeJS.LTS`).
+
+### macOS (with Homebrew)
+```bash
+brew install git python node
+```
+
+### Ubuntu / Debian Linux
+```bash
+sudo apt update && sudo apt install -y git python3 python3-venv python3-pip nodejs npm
+```
+
+### Verify Installations
+Open a new terminal and confirm all four commands return version numbers:
+```bash
+git --version
+python --version   # (use python3 --version on macOS/Linux if needed)
+node --version
+npm --version
 ```
 
 ---
 
-## Setup & Running Locally
+## Step-by-Step Installation & Setup
 
-### 1. Backend (FastAPI on port 8000)
+### 1. Clone the Repository
+```bash
+git clone https://github.com/Sohammanik/property-valuer.git
+cd property-valuer
+```
 
+### 2. Set Up the Backend (Python Virtual Environment)
+
+**Windows (PowerShell):**
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+cd ..
 ```
 
-- Interactive API docs: http://localhost:8000/docs
-- Switching to PostgreSQL later only requires setting the `DATABASE_URL` environment variable (e.g. `postgresql+psycopg://user:pass@localhost/valudesk`).
+**macOS / Linux:**
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+cd ..
+```
 
-### 2. Frontend (Vite dev server on port 5173)
-
-Open a second terminal:
-
-```powershell
+### 3. Set Up the Frontend (Node Modules)
+```bash
 cd frontend
 npm install
-npm run dev
-```
-
-- App URL: http://localhost:5173
-- All `/api/*` calls are proxied by Vite to `http://localhost:8000`.
-
-### 3. Populate Starter Records
-
-Click **"Load Starter Cases"** on the empty Cases page, or call:
-
-```powershell
-Invoke-RestMethod -Method Post http://localhost:8000/api/seed
+cd ..
 ```
 
 ---
 
-## Running Tests
+## Starting the Application
 
-### Backend (`pytest`)
+You need **two terminals running at the same time** — one for the backend API and one for the frontend UI.
 
+### Terminal 1 — Start Backend API (Port `8000`)
+
+**Windows (PowerShell):**
+```powershell
+cd backend
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+
+**macOS / Linux:**
+```bash
+cd backend
+./.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+- Backend health check: http://localhost:8000/api/health
+- Interactive Swagger API Docs: http://localhost:8000/docs
+
+### Terminal 2 — Start Frontend App (Port `5173`)
+
+**Windows / macOS / Linux:**
+```bash
+cd frontend
+npm run dev
+```
+
+- Open the app in your browser at: **http://localhost:5173**
+- Vite automatically proxies all `/api/*` requests to `http://localhost:8000`.
+
+---
+
+## Loading Starter Cases
+
+When starting with a fresh database, click **"Load Starter Cases"** on the empty Cases page, or run:
+
+**Windows (PowerShell):**
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:8000/api/seed"
+```
+
+**macOS / Linux:**
+```bash
+curl -X POST http://localhost:8000/api/seed
+```
+
+To reset the database back to the 6 starter cases at any time, pass `?reset=true`:
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:8000/api/seed?reset=true"
+```
+
+---
+
+## Running Tests & Checks
+
+### Backend Unit & Integration Tests (`pytest`)
+**Windows (PowerShell):**
 ```powershell
 cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
 
-### Frontend Typecheck, Build & Lint
+**macOS / Linux:**
+```bash
+cd backend
+./.venv/bin/pytest -v
+```
 
-```powershell
+### Frontend TypeScript Check, Build & Lint
+```bash
 cd frontend
 npm run build
 npm run lint
@@ -98,7 +191,29 @@ npm run lint
 
 ---
 
+## API Endpoints
+
+All endpoints are served under `/api` (interactive docs at `http://localhost:8000/docs`):
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check (`{"status": "ok"}`) |
+| `GET` | `/api/cases?search=&status=` | List cases newest-first with optional search & status filter |
+| `POST` | `/api/cases` | Create case + property + computed valuation (`201 Created`) |
+| `GET` | `/api/cases/{id}` | Retrieve full case details |
+| `PUT` | `/api/cases/{id}` | Update case/property/inputs and recalculate valuation |
+| `PATCH` | `/api/cases/{id}/status` | Update case workflow status |
+| `DELETE` | `/api/cases/{id}` | Delete case (cascades to property & valuation) |
+| `POST` | `/api/calculate` | Stateless valuation preview (does not save to DB) |
+| `GET` | `/api/summary` | Dashboard KPIs and counts by status |
+| `GET` | `/api/benchmarks?locality=` | Historical average land & construction rates by locality |
+| `POST` | `/api/seed?reset=false` | Populate 6 starter valuation cases |
+
+---
+
 ## Valuation Formula Summary (`backend/app/valuation.py`)
+
+Default economic life by construction type (`backend/app/config.py`): `RCC Framed = 60 yrs`, `Load Bearing = 50 yrs`, `Semi-Pucca = 30 yrs`, `Kachha = 15 yrs`.
 
 1. `land_value = plot_area × land_rate`
 2. `replacement_cost = built_up_area × construction_rate`
@@ -111,11 +226,95 @@ npm run lint
 
 ---
 
+## Project Structure
+
+```text
+property-valuer/
+  README.md
+  PROJECT_REPORT_GUIDE.md
+  backend/
+    requirements.txt
+    pyproject.toml
+    app/
+      main.py            # FastAPI app, CORS, startup table & column checks
+      database.py        # SQLAlchemy engine & session (DATABASE_URL env var, SQLite default)
+      models.py          # Case, Property, Valuation ORM models
+      schemas.py         # Pydantic v2 validation schemas
+      valuation.py       # Pure Python valuation engine (zero DB/FastAPI imports)
+      config.py          # Firm config, economic life table, default percentages
+      crud.py            # DB CRUD operations, summary & locality benchmark queries
+      seed_data.py       # 6 starter valuation cases
+      routers/           # cases, valuation, summary, dev
+    tests/
+      test_valuation.py  # Pure engine unit tests (worked example + edge cases)
+      test_api.py        # FastAPI & SQLite integration tests
+  frontend/
+    package.json
+    vite.config.ts       # Vite dev server & /api proxy to localhost:8000
+    src/
+      lib/               # api.ts, format.ts (₹ INR & Indian words), types.ts
+      hooks/             # useCases, useCase, useSummary, useCalculate, useBenchmark
+      components/        # Layout, SummaryStrip, CaseTable, AreaConverterControl, ReportView, etc.
+      pages/             # CasesPage, CaseFormPage, ReportPage, NotFoundPage
+```
+
+---
+
+## Troubleshooting
+
+### 1. PowerShell error: `Activate.ps1 cannot be loaded because running scripts is disabled`
+You do **not** need to run `Activate.ps1` if you invoke the virtual environment executables directly as shown above:
+```powershell
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+If you still prefer activating the venv, run this once in PowerShell:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+### 2. `python` is not recognized on Windows (or opens the Microsoft Store)
+- Try `py -3 --version` instead of `python --version`, and use `py -3 -m venv .venv`.
+- Or open **Windows Settings → Apps → Advanced app settings → App execution aliases** and turn off the `python.exe` / `python3.exe` Microsoft Store aliases, then reinstall Python with **Add python.exe to PATH** checked.
+
+### 3. Frontend shows *"Unable to load valuation cases"*
+- Check Terminal 1 to make sure the FastAPI backend is running on `http://localhost:8000`.
+- Visit http://localhost:8000/api/health in your browser — it should return `{"status":"ok"}`.
+
+### 4. Port `8000` or `5173` is already in use
+Find and stop the process using that port on Windows PowerShell:
+```powershell
+netstat -ano | findstr :8000
+taskkill /PID <PID_NUMBER> /F
+```
+*(Or run Vite on a different port with `npm run dev -- --port 5174`.)*
+
+### 5. `pip install` or `npm install` fails
+- Verify internet connectivity and run `.\.venv\Scripts\python.exe -m pip install --upgrade pip` before `pip install -r requirements.txt`.
+- For Node issues, ensure Node.js **18 or newer** is installed (`node --version`), delete `frontend/node_modules`, and run `npm install` again.
+
+### 6. Database reset / schema mismatch
+If you ever want to start with a clean SQLite database:
+1. Stop the backend server (`Ctrl + C`).
+2. Delete `backend/valudesk.db`.
+3. Restart the backend (`uvicorn`) — tables are recreated automatically on startup.
+4. Click **"Load Starter Cases"** in the UI (or POST to `/api/seed`).
+
+### 7. Colors or bars missing when printing to PDF
+In the browser Print dialog (**Ctrl + P** / **Print / Save as PDF**), expand **More settings** and enable **Background graphics** so table highlights and the Land vs. Building composition bar render clearly.
+
+### Switching to PostgreSQL Later
+Set the `DATABASE_URL` environment variable before starting the backend (and install `psycopg`):
+```powershell
+$env:DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/valudesk"
+```
+
+---
+
 ## Future Scope
 
-- User authentication & roles (Admin, Valuer) via JWT
+- User authentication & role-based access (Admin, Valuer) via JWT
 - PostgreSQL + Alembic migrations and Docker Compose setup
-- Site photo & document uploads embedded into reports
-- Locality rate master & comparable sales tracker
-- Excel import/export (`openpyxl`) and server-side PDF generation (WeasyPrint / ReportLab)
+- Site photo & document uploads embedded into printed reports
+- Locality rate master table & comparable sales tracker
+- Excel export (`openpyxl`) and server-side PDF generation (WeasyPrint / ReportLab)
 - Audit trail, multi-floor area breakdown, and AI-assisted report remarks
