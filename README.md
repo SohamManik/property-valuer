@@ -28,7 +28,7 @@ Property Valuer is a full-stack local web application for managing property valu
 - **Case Management Dashboard:** Create, view, edit, search (by case number, client, or locality), filter by status, paginate (10/page), and delete valuation cases with cascading database cleanup.
 - **Valuer Portal Sign-In (JWT):** Protected API routes and `/login` portal using `bcrypt` password hashing and `PyJWT` access tokens.
 - **Locality Rate Directory (`/rates`):** Aggregates average, min, and max Land Rate (`₹ / sq ft`), Construction Rate (`₹ / sq ft`), and Composite Rate grouped by locality and city.
-- **Portfolio Summary & Chart:** Live KPI cards showing Total Cases, Portfolio FMV (`₹`), Mean Rate per sq ft, Pending Cases, and a workflow status chart.
+- **Portfolio Summary:** Live KPI cards showing Total Cases, Portfolio FMV (`₹`), Mean Rate per sq ft, and Active Pipeline counts, paired with one-click status filter pills.
 - **Pure Python Valuation Engine:** All financial calculations run on the backend (`backend/app/valuation.py`), separated from database and HTTP code and covered by unit tests.
 - **Live Debounced Valuation Preview:** Form updates compute Land Value, Replacement Cost, Straight-Line Depreciation (capped at residual floor), Building Value, FMV, Realisable Value, and Distress Value as you type.
 - **Area Unit Converter (`sq ft` Default):** All inputs and calculations default to `sq ft`, with an inline converter modal to convert from Square Yards (`sq yd` / gaj) or Square Metres (`sq m`) directly into `sq ft`.
@@ -156,7 +156,7 @@ npm run dev
 
 ## Loading Starter Cases
 
-Sign in first, then click **"Load Starter Cases"** on the empty Cases page, or call `POST /api/seed` with your Bearer token to load the 28 realistic Rajasthan valuation cases (Jaipur, Jodhpur, Udaipur, Kota, Ajmer, Bikaner, Alwar, and Sikar).
+Sign in first, then click **"Load Starter Cases"** on the empty Cases page, or call `POST /api/seed` with your Bearer token to load the 42 realistic Rajasthan valuation cases (including extensive Jaipur and Kota locality coverage alongside Jodhpur, Udaipur, Ajmer, Bikaner, Alwar, and Sikar).
 
 ---
 
@@ -203,7 +203,7 @@ All endpoints are served under `/api` (interactive docs at `http://localhost:800
 | `GET` | `/api/summary` | Dashboard KPIs and counts by status |
 | `GET` | `/api/benchmarks?locality=` | Historical average land & construction rates by locality |
 | `GET` | `/api/rates?search=` | Aggregated prevailing rates grouped by locality and city |
-| `POST` | `/api/seed?reset=false` | Populate 28 realistic Rajasthan valuation cases |
+| `POST` | `/api/seed?reset=false` | Populate 42 realistic Rajasthan valuation cases |
 
 ---
 

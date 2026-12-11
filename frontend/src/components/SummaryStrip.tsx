@@ -17,9 +17,9 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
         {Array.from({ length: 4 }).map((_, idx) => (
           <Card key={idx}>
             <CardContent className="p-5">
-              <Skeleton className="h-4 w-24 mb-3" />
+              <Skeleton className="h-3.5 w-24 mb-3" />
               <Skeleton className="h-7 w-32 mb-2" />
-              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-3 w-28" />
             </CardContent>
           </Card>
         ))}
@@ -33,31 +33,27 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
       value: String(summary?.total_cases ?? 0),
       sub: `${summary?.by_status?.Final ?? 0} final · ${summary?.by_status?.Submitted ?? 0} submitted`,
       icon: Briefcase,
-      accent: 'border-t-slate-800',
       iconBg: 'bg-slate-100 text-slate-700',
     },
     {
-      label: 'Portfolio Fair Market Value',
+      label: 'Portfolio FMV',
       value: formatShortINR(summary?.total_fmv ?? 0),
       sub: formatINR(summary?.total_fmv ?? 0),
       icon: IndianRupee,
-      accent: 'border-t-emerald-600',
       iconBg: 'bg-emerald-50 text-emerald-700',
     },
     {
       label: 'Mean Rate / sq ft',
       value: formatINR(summary?.avg_rate_per_sqft ?? 0),
-      sub: 'Across built-up properties (₹)',
+      sub: 'Built-up composite average',
       icon: TrendingUp,
-      accent: 'border-t-sky-700',
-      iconBg: 'bg-sky-50 text-sky-700',
+      iconBg: 'bg-sky-50 text-sky-800',
     },
     {
-      label: 'Pending Completion',
+      label: 'Active Pipeline',
       value: String(summary?.pending_count ?? 0),
-      sub: 'Inspection Pending & Draft',
+      sub: `${summary?.by_status?.['Inspection Pending'] ?? 0} inspection · ${summary?.by_status?.Draft ?? 0} draft`,
       icon: Clock,
-      accent: 'border-t-amber-600',
       iconBg: 'bg-amber-50 text-amber-700',
     },
   ]
@@ -69,11 +65,11 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
         return (
           <Card
             key={item.label}
-            className={`border-t-2 ${item.accent} hover:shadow-sm transition-all`}
+            className="border-slate-200/90 bg-white shadow-2xs hover:border-slate-300 transition-colors"
           >
             <CardContent className="p-5 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   {item.label}
                 </p>
                 <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900 truncate">
@@ -82,9 +78,9 @@ export function SummaryStrip({ summary, isLoading }: SummaryStripProps) {
                 <p className="mt-1 text-xs text-slate-500 truncate">{item.sub}</p>
               </div>
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${item.iconBg}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.iconBg}`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4" />
               </div>
             </CardContent>
           </Card>

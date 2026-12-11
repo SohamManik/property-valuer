@@ -4,18 +4,10 @@ import { Link } from 'react-router-dom'
 
 import { CaseTable } from '@/components/CaseTable'
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog'
-import { StatusBreakdownCard } from '@/components/StatusBreakdownCard'
 import { SummaryStrip } from '@/components/SummaryStrip'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import {
   useCases,
   useDeleteCase,
@@ -24,6 +16,12 @@ import {
 } from '@/hooks/useCases'
 import { useSummary } from '@/hooks/useSummary'
 import { CASE_STATUSES, type CaseListItem, type CaseStatus } from '@/lib/types'
+import { cn } from '@/lib/utils'
+
+const STATUS_TABS: Array<{ value: string; label: string }> = [
+  { value: 'All', label: 'All' },
+  ...CASE_STATUSES.map((s) => ({ value: s, label: s })),
+]
 
 export function CasesPage() {
   const [search, setSearch] = useState('')
@@ -37,7 +35,14 @@ export function CasesPage() {
   const seedMutation = useSeedDemoData()
 
   const cases = casesQuery.data ?? []
+  const summary = summaryQuery.data
   const hasFilters = Boolean(search.trim()) || statusFilter !== 'All'
+
+  const getTabCount = (value: string): number | null => {
+    if (!summary) return null
+    if (value === 'All') return summary.total_cases
+    return summary.by_status[value] ?? 0
+  }
 
   const handleStatusChange = (id: number, status: CaseStatus) => {
     updateStatusMutation.mutate({ id, status })
@@ -57,12 +62,12 @@ export function CasesPage() {
             Valuation Cases
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage property inspections, technical valuations, and client reports.
+            Track property inspections, compute valuations in ₹, and issue formal reports.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild className="bg-slate-900 hover:bg-sky-900">
+          <Button asChild className="bg-slate-900 hover:bg-sky-900 shadow-xs">
             <Link to="/cases/new">
               <Plus className="h-4 w-4" />
               New Case
@@ -71,36 +76,53 @@ export function CasesPage() {
         </div>
       </div>
 
-      <SummaryStrip summary={summaryQuery.data} isLoading={summaryQuery.isLoading} />
+      <SummaryStrip summary={summary} isLoading={summaryQuery.isLoading} />
 
-      <StatusBreakdownCard summary={summaryQuery.data} />
+      <Card className="border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-slate-100 bg-white px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+          {/* Clean Segmented Status Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab.value
+              const count = getTabCount(tab.value)
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.value)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'bg-slate-900 text-white shadow-2xs'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900',
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  {count !== null ? (
+                    <span
+                      className={cn(
+                        'rounded-full px-1.5 py-0.2 text-[10px] font-semibold tabular-nums',
+                        active
+                          ? 'bg-white/20 text-white'
+                          : 'bg-white text-slate-600',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              )
+            })}
+          </div>
 
-      <Card>
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 max-w-md">
+          <div className="relative w-full lg:w-72 shrink-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by case no, client, or locality..."
+              placeholder="Search case no, client, or locality..."
               className="pl-9"
             />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Statuses</SelectItem>
-                {CASE_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    {status}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
         </div>
 
@@ -114,7 +136,7 @@ export function CasesPage() {
               <p className="text-sm text-slate-500 mt-1 max-w-md">
                 {casesQuery.error instanceof Error
                   ? casesQuery.error.message
-                  : 'Ensure the API service is running on port 8000.'}
+                  : 'Ensure the API service is running.'}
               </p>
               <Button
                 type="button"

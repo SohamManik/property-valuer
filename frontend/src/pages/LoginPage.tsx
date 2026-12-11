@@ -47,7 +47,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/80 flex flex-col items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
@@ -61,9 +61,9 @@ export function LoginPage() {
           </p>
         </div>
 
-        <Card className="border-slate-200/90 shadow-md">
+        <Card className="border-slate-200 bg-white shadow-md">
           <CardHeader className="pb-4">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-base">
               <Lock className="h-4 w-4 text-slate-700" />
               Valuer Portal Sign In
             </CardTitle>

@@ -78,9 +78,9 @@ export function ReportView({ data }: ReportViewProps) {
   ]
 
   return (
-    <article className="mx-auto max-w-4xl rounded-xl border border-slate-300 bg-white p-6 sm:p-9 shadow-xs border-t-4 border-t-slate-900 print-container">
+    <article className="mx-auto max-w-4xl rounded-xl border border-slate-300 bg-white p-5 sm:p-8 shadow-xs border-t-4 border-t-slate-900 print-container">
       {/* Firm Letterhead */}
-      <header className="border-b-2 border-slate-900 pb-4">
+      <header className="border-b-2 border-slate-900 pb-3.5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-900">
@@ -381,15 +381,15 @@ export function ReportView({ data }: ReportViewProps) {
       </section>
 
       {/* Declaration, Seal & Signature Block */}
-      <section className="mt-6 pt-4 border-t border-slate-300 print-avoid-break">
-        <p className="text-[10px] text-slate-600 leading-relaxed mb-4">
+      <section className="mt-4 pt-3.5 border-t border-slate-300 print-avoid-break">
+        <p className="text-[10px] text-slate-600 leading-relaxed mb-3">
           <strong className="text-slate-800">Declaration:</strong> The undersigned certifies that
           the subject property was physically inspected and the values reported above represent our
           unbiased technical estimate as on the date of valuation.
         </p>
 
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="text-xs text-slate-600 space-y-1">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="text-xs text-slate-600 space-y-0.5">
             <div>
               <span className="font-semibold text-slate-800">Inspecting Valuer:</span>{' '}
               {data.assigned_to || 'Authorised Valuer'}
@@ -405,11 +405,11 @@ export function ReportView({ data }: ReportViewProps) {
           </div>
 
           <div className="flex items-end gap-5">
-            <div className="hidden sm:flex h-16 w-28 items-center justify-center rounded border border-dashed border-slate-300 text-[10px] uppercase tracking-wider text-slate-400">
+            <div className="hidden sm:flex h-14 w-28 items-center justify-center rounded border border-dashed border-slate-300 text-[10px] uppercase tracking-wider text-slate-400">
               Firm Seal
             </div>
             <div className="text-left sm:text-right">
-              <div className="h-12 w-48 sm:ml-auto border-b border-slate-500" />
+              <div className="h-10 w-48 sm:ml-auto border-b border-slate-500" />
               <div className="mt-1 text-xs font-bold text-slate-900">
                 Authorised Valuer&apos;s Signature
               </div>
@@ -420,7 +420,7 @@ export function ReportView({ data }: ReportViewProps) {
       </section>
 
       {/* Disclaimer Footer */}
-      <footer className="mt-5 border-t border-slate-200 pt-2.5 text-[10px] leading-relaxed text-slate-500">
+      <footer className="mt-4 border-t border-slate-200 pt-2 text-[10px] leading-relaxed text-slate-500">
         Disclaimer: This valuation report has been prepared solely for the stated purpose of{' '}
         {data.purpose.toLowerCase()} based on visual site inspection and client-furnished
         particulars. Legal title verification, statutory clearances, and hidden structural defects

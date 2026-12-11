@@ -115,7 +115,7 @@ def test_seed_reset_rates_and_summary(
 ) -> None:
     seed_res = client.post("/api/seed", headers=auth_headers)
     assert seed_res.status_code == 200
-    assert seed_res.json()["seeded"] == 28
+    assert seed_res.json()["seeded"] == 42
 
     # Second seed without reset is a no-op
     second_res = client.post("/api/seed", headers=auth_headers)
@@ -125,16 +125,16 @@ def test_seed_reset_rates_and_summary(
     # Reset reloads cleanly
     reset_res = client.post("/api/seed?reset=true", headers=auth_headers)
     assert reset_res.status_code == 200
-    assert reset_res.json()["seeded"] == 28
+    assert reset_res.json()["seeded"] == 42
 
     cases = client.get("/api/cases", headers=auth_headers).json()
-    assert len(cases) == 28
+    assert len(cases) == 42
     assert all(c["case_no"].startswith("PV-") for c in cases)
 
     summary = client.get("/api/summary", headers=auth_headers)
     assert summary.status_code == 200
     data = summary.json()
-    assert data["total_cases"] == 28
+    assert data["total_cases"] == 42
     assert data["pending_count"] > 0
     assert data["total_fmv"] > 0
 
@@ -148,10 +148,12 @@ def test_seed_reset_rates_and_summary(
     assert bench["min_land_rate"] == 4500.0
     assert bench["max_land_rate"] == 5400.0
 
-    # Locality rates directory
-    rates = client.get("/api/rates", params={"search": "Jaipur"}, headers=auth_headers).json()
-    assert len(rates) >= 5
-    assert any(r["locality"] == "Vaishali Nagar" and r["case_count"] == 3 for r in rates)
+    # Locality rates directory (Jaipur & Kota rich coverage)
+    jaipur_rates = client.get("/api/rates", params={"search": "Jaipur"}, headers=auth_headers).json()
+    assert len(jaipur_rates) >= 15
+    assert any(r["locality"] == "Vaishali Nagar" and r["case_count"] == 3 for r in jaipur_rates)
+    kota_rates = client.get("/api/rates", params={"search": "Kota"}, headers=auth_headers).json()
+    assert len(kota_rates) >= 6
 
 
 def test_case_crud_flow_search_and_cascade_delete(
