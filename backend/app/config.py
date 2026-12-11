@@ -27,13 +27,13 @@ SECRET_KEY: str = os.getenv(
 JWT_ALGORITHM: str = "HS256"
 JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "720"))
 
-DEFAULT_VALUER_USERNAME: str = os.getenv("DEFAULT_VALUER_USERNAME", "valuer")
+DEFAULT_VALUER_USERNAME: str = os.getenv("DEFAULT_VALUER_USERNAME", "sohammanik")
 DEFAULT_VALUER_EMAIL: str = os.getenv(
     "DEFAULT_VALUER_EMAIL",
-    "valuer@anirudhconsultants.in",
+    "sohammanik15@gmail.com",
 )
-DEFAULT_VALUER_NAME: str = os.getenv("DEFAULT_VALUER_NAME", "Er. Anirudh Sharma")
-DEFAULT_VALUER_PASSWORD: str = os.getenv("DEFAULT_VALUER_PASSWORD", "Anirudh@2026")
+DEFAULT_VALUER_NAME: str = os.getenv("DEFAULT_VALUER_NAME", "Soham Manik")
+DEFAULT_VALUER_PASSWORD: str = os.getenv("DEFAULT_VALUER_PASSWORD", "soham123")
 
 
 def get_cors_origins() -> list[str]:
@@ -43,3 +43,9 @@ def get_cors_origins() -> list[str]:
         "http://localhost:5173,http://127.0.0.1:5173",
     )
     return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+
+def get_cors_origin_regex() -> str | None:
+    """Optional regex for dynamic preview origins (e.g. Vercel preview deployments)."""
+    val = os.getenv("CORS_ORIGIN_REGEX", "").strip()
+    return val or None

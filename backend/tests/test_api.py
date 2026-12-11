@@ -77,8 +77,8 @@ def test_normalize_postgres_url() -> None:
         == "postgresql+psycopg://u:p@host:5432/db"
     )
     assert (
-        normalize_database_url("postgresql://u:p@host:5432/db")
-        == "postgresql+psycopg://u:p@host:5432/db"
+        normalize_database_url("postgresql://u:p@host:5432/db?sslmode=require")
+        == "postgresql+psycopg://u:p@host:5432/db?sslmode=require"
     )
 
 

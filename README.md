@@ -147,8 +147,8 @@ npm run dev
 - Vite automatically proxies all `/api/*` requests to `http://localhost:8000`.
 
 ### Default Portal Login Credentials (Override via Environment Variables)
-- **Username or Email:** `valuer` or `valuer@anirudhconsultants.in`
-- **Password:** `Anirudh@2026`
+- **Username or Email:** `sohammanik` or `sohammanik15@gmail.com`
+- **Password:** `soham123`
 
 *(Set `DEFAULT_VALUER_USERNAME`, `DEFAULT_VALUER_EMAIL`, `DEFAULT_VALUER_PASSWORD`, and `SECRET_KEY` in `backend/.env` or Render Environment Variables for production.)*
 
