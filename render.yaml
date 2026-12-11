@@ -24,6 +24,8 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         value: http://localhost:5173
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
       - key: AUTO_SEED_ON_EMPTY
         value: "true"
       - key: DEFAULT_VALUER_USERNAME

@@ -78,11 +78,31 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  login: (username: string, password: string): Promise<TokenResponse> => {
-    return request<TokenResponse>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ username, password }),
-    })
+  healthCheck: async (): Promise<boolean> => {
+    try {
+      const res = await fetch(buildApiUrl('/api/health'))
+      return res.ok
+    } catch {
+      return false
+    }
+  },
+
+  login: async (username: string, password: string): Promise<TokenResponse> => {
+    const attempt = () =>
+      request<TokenResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password }),
+      })
+
+    try {
+      return await attempt()
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2500))
+        return await attempt()
+      }
+      throw err
+    }
   },
 
   me: (): Promise<UserOut> => {

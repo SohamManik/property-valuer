@@ -1,5 +1,5 @@
 import { Building2, Eye, EyeOff, Loader2, Lock } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
@@ -8,6 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/useAuth'
+import { api } from '@/lib/api'
+
+type ServerStatus = 'checking' | 'ready' | 'waking'
 
 export function LoginPage() {
   const { isAuthenticated, signIn } = useAuth()
@@ -20,6 +23,29 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [serverStatus, setServerStatus] = useState<ServerStatus>('checking')
+
+  useEffect(() => {
+    let active = true
+    let retryTimer: number | undefined
+
+    const ping = async () => {
+      const ok = await api.healthCheck()
+      if (!active) return
+      if (ok) {
+        setServerStatus('ready')
+      } else {
+        setServerStatus('waking')
+        retryTimer = window.setTimeout(ping, 4000)
+      }
+    }
+
+    ping()
+    return () => {
+      active = false
+      if (retryTimer) window.clearTimeout(retryTimer)
+    }
+  }, [])
 
   if (isAuthenticated) {
     return <Navigate to={fromPath} replace />
@@ -63,10 +89,26 @@ export function LoginPage() {
 
         <Card className="border-slate-200 bg-white shadow-md">
           <CardHeader className="pb-4">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Lock className="h-4 w-4 text-slate-700" />
-              Valuer Portal Sign In
-            </CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Lock className="h-4 w-4 text-slate-700" />
+                Valuer Portal Sign In
+              </CardTitle>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    serverStatus === 'ready'
+                      ? 'bg-emerald-500'
+                      : 'bg-amber-400 animate-pulse'
+                  }`}
+                />
+                {serverStatus === 'ready'
+                  ? 'Server ready'
+                  : serverStatus === 'waking'
+                    ? 'Waking server...'
+                    : 'Connecting...'}
+              </span>
+            </div>
             <CardDescription>
               Sign in with your firm credentials to access valuation cases and reports.
             </CardDescription>
