@@ -4,10 +4,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.auth import get_current_user
 from app.database import get_db
 from app.schemas import CaseCreate, CaseListItem, CaseOut, CaseStatusUpdate
 
-router = APIRouter(prefix="/api/cases", tags=["Cases"])
+router = APIRouter(
+    prefix="/api/cases",
+    tags=["Cases"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.get("", response_model=list[CaseListItem])

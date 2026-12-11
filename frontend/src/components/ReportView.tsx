@@ -78,213 +78,238 @@ export function ReportView({ data }: ReportViewProps) {
   ]
 
   return (
-    <article className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-6 sm:p-10 shadow-xs print-container">
+    <article className="mx-auto max-w-4xl rounded-xl border border-slate-300 bg-white p-6 sm:p-9 shadow-xs border-t-4 border-t-slate-900 print-container">
       {/* Firm Letterhead */}
-      <header className="border-b-2 border-slate-900 pb-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="border-b-2 border-slate-900 pb-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-900">
-              Property Valuation Report
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-900">
+              Immovable Property Valuation Report
             </p>
-            <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-1 font-serif text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 leading-tight">
               Anirudh Const. and Consultants
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              Civil Engineers, Technical Advisors &amp; Approved Property Valuers
+            <p className="mt-1 text-xs text-slate-600">
+              Registered Valuers, Civil Engineers &amp; Technical Advisors
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left sm:text-right text-xs text-slate-600 space-y-0.5">
-            <div>
-              <span className="font-semibold text-slate-800">Ref / Case No:</span>{' '}
-              <span className="font-mono font-semibold text-slate-900">{data.case_no}</span>
-            </div>
-            <div>
-              <span className="font-semibold text-slate-800">Report Date:</span>{' '}
-              {formatDate(val.calculated_at)}
-            </div>
-            <div>
-              <span className="font-semibold text-slate-800">Status:</span> {data.status}
-            </div>
-          </div>
+
+          <table className="border border-slate-300 text-xs border-collapse shrink-0">
+            <tbody>
+              <tr className="border-b border-slate-200">
+                <td className="bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">Ref No.</td>
+                <td className="px-2.5 py-1 font-mono font-bold text-slate-900">{data.case_no}</td>
+              </tr>
+              <tr className="border-b border-slate-200">
+                <td className="bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">
+                  Report Date
+                </td>
+                <td className="px-2.5 py-1 text-slate-800">{formatDate(val.calculated_at)}</td>
+              </tr>
+              <tr>
+                <td className="bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">Status</td>
+                <td className="px-2.5 py-1 font-medium text-slate-800">{data.status}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </header>
 
       {/* Section 1: Case & Client Details */}
-      <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
-          1. Case &amp; Client Details
+      <section className="mt-5 print-avoid-break">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 bg-slate-100 border border-slate-300 border-b-0 px-3 py-1.5">
+          1. Case &amp; Client Particulars
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-sm">
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Client Name</div>
-            <div className="font-medium text-slate-900">{data.client_name}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Client Type</div>
-            <div className="font-medium text-slate-900">{data.client_type}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Bank / Branch</div>
-            <div className="font-medium text-slate-900">{data.bank_branch || '—'}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Purpose</div>
-            <div className="font-medium text-slate-900">{data.purpose}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Assigned Valuer</div>
-            <div className="font-medium text-slate-900">{data.assigned_to || '—'}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">
-              Inspection / Due Date
-            </div>
-            <div className="font-medium text-slate-900">
-              {formatDate(data.inspection_date)} / {formatDate(data.due_date)}
-            </div>
-          </div>
-          <div className="col-span-2 sm:col-span-3 pt-1">
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">
-              Documents Inspected
-            </div>
-            {documentItems.length > 0 ? (
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {documentItems.map((doc) => (
-                  <span
-                    key={doc}
-                    className="inline-block rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-800"
-                  >
-                    {doc}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <div className="text-sm text-slate-600">As furnished by client at site</div>
-            )}
-          </div>
-        </div>
+        <table className="w-full text-xs border border-slate-300 border-collapse">
+          <tbody>
+            <tr className="border-b border-slate-200">
+              <td className="w-1/4 bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Client / Institution
+              </td>
+              <td className="w-1/4 px-3 py-1.5 font-medium text-slate-900">{data.client_name}</td>
+              <td className="w-1/4 bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Client Category
+              </td>
+              <td className="w-1/4 px-3 py-1.5 text-slate-900">{data.client_type}</td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Bank / Branch
+              </td>
+              <td className="px-3 py-1.5 text-slate-900">{data.bank_branch || '—'}</td>
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Purpose of Valuation
+              </td>
+              <td className="px-3 py-1.5 font-medium text-slate-900">{data.purpose}</td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Inspecting Valuer
+              </td>
+              <td className="px-3 py-1.5 text-slate-900">{data.assigned_to || '—'}</td>
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Inspection / Due Date
+              </td>
+              <td className="px-3 py-1.5 text-slate-900">
+                {formatDate(data.inspection_date)} / {formatDate(data.due_date)}
+              </td>
+            </tr>
+            <tr>
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600 align-top">
+                Documents Inspected
+              </td>
+              <td colSpan={3} className="px-3 py-1.5 text-slate-800">
+                {documentItems.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {documentItems.map((doc) => (
+                      <span
+                        key={doc}
+                        className="inline-block rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-800"
+                      >
+                        {doc}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  'As furnished by client at site'
+                )}
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
-      {/* Section 2: Property Details */}
-      <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
-          2. Property Description &amp; Technical Details
+      {/* Section 2: Property Description */}
+      <section className="mt-4 print-avoid-break">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 bg-slate-100 border border-slate-300 border-b-0 px-3 py-1.5">
+          2. Property Description &amp; Technical Specifications
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2.5 text-sm">
-          <div className="col-span-2 sm:col-span-4">
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">
-              Property Address
-            </div>
-            <div className="font-medium text-slate-900">
-              {prop.address}, {prop.locality}
-              {prop.city ? `, ${prop.city}` : ''}
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Property Type</div>
-            <div className="font-medium text-slate-900">{prop.property_type}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">
-              Construction Type
-            </div>
-            <div className="font-medium text-slate-900">{prop.construction_type}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Plot Area</div>
-            <div className="font-medium text-slate-900">{formatNumberIN(prop.plot_area)} sq ft</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Built-up Area</div>
-            <div className="font-medium text-slate-900">
-              {formatNumberIN(prop.built_up_area)} sq ft
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Floors</div>
-            <div className="font-medium text-slate-900">{prop.floors}</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Building Age</div>
-            <div className="font-medium text-slate-900">{prop.age_years} years</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Economic Life</div>
-            <div className="font-medium text-slate-900">{val.total_economic_life} years</div>
-          </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-500">Residual Floor</div>
-            <div className="font-medium text-slate-900">{val.residual_pct}%</div>
-          </div>
-          {prop.specifications ? (
-            <div className="col-span-2 sm:col-span-4">
-              <div className="text-[11px] uppercase tracking-wide text-slate-500">
-                Specifications
-              </div>
-              <div className="text-slate-800">{prop.specifications}</div>
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      {/* Section 3: Valuation Calculation Table */}
-      <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
-          3. Valuation Schedule (Land + Depreciated Replacement Cost, in ₹)
-        </h2>
-        <div className="overflow-hidden rounded-lg border border-slate-200">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                <th className="py-2.5 px-3 w-12">Step</th>
-                <th className="py-2.5 px-3">Component</th>
-                <th className="py-2.5 px-3">Formula / Basis</th>
-                <th className="py-2.5 px-3 text-right">Computed Value (₹)</th>
+        <table className="w-full text-xs border border-slate-300 border-collapse">
+          <tbody>
+            <tr className="border-b border-slate-200">
+              <td className="w-1/4 bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Property Address
+              </td>
+              <td colSpan={3} className="px-3 py-1.5 font-medium text-slate-900">
+                {prop.address}, {prop.locality}
+                {prop.city ? `, ${prop.city}` : ''}
+              </td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <td className="w-1/4 bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Property Type
+              </td>
+              <td className="w-1/4 px-3 py-1.5 text-slate-900">{prop.property_type}</td>
+              <td className="w-1/4 bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Construction Type
+              </td>
+              <td className="w-1/4 px-3 py-1.5 text-slate-900">{prop.construction_type}</td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Plot Area
+              </td>
+              <td className="px-3 py-1.5 font-medium tabular-nums text-slate-900">
+                {formatNumberIN(prop.plot_area)} sq ft
+              </td>
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Built-up Area
+              </td>
+              <td className="px-3 py-1.5 font-medium tabular-nums text-slate-900">
+                {formatNumberIN(prop.built_up_area)} sq ft
+              </td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Floors / Building Age
+              </td>
+              <td className="px-3 py-1.5 text-slate-900">
+                {prop.floors} {prop.floors === 1 ? 'Floor' : 'Floors'} · {prop.age_years} yrs
+              </td>
+              <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600">
+                Economic Life / Residual
+              </td>
+              <td className="px-3 py-1.5 text-slate-900">
+                {val.total_economic_life} yrs · {val.residual_pct}%
+              </td>
+            </tr>
+            {prop.specifications ? (
+              <tr>
+                <td className="bg-slate-50/70 px-3 py-1.5 font-semibold text-slate-600 align-top">
+                  Specifications
+                </td>
+                <td colSpan={3} className="px-3 py-1.5 text-slate-800">
+                  {prop.specifications}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {steps.map((row) => (
-                <tr
-                  key={row.step}
-                  className={
-                    row.highlight
-                      ? 'border-b border-slate-200 bg-sky-50/80 font-semibold text-slate-900'
-                      : 'border-b border-slate-100 last:border-b-0 text-slate-700'
-                  }
-                >
-                  <td className="py-2 px-3 text-slate-500">{row.step}</td>
-                  <td className="py-2 px-3 text-slate-900">{row.item}</td>
-                  <td className="py-2 px-3 text-xs text-slate-600">{row.formula}</td>
-                  <td className="py-2 px-3 text-right tabular-nums text-slate-900">{row.amount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            ) : null}
+          </tbody>
+        </table>
+      </section>
+
+      {/* Section 3: Valuation Schedule */}
+      <section className="mt-4 print-avoid-break">
+        <div className="flex items-center justify-between bg-slate-100 border border-slate-300 border-b-0 px-3 py-1.5">
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+            3. Valuation Computation (Land + Depreciated Replacement Cost, in ₹)
+          </h2>
+          <span className="text-[10px] font-medium text-slate-600">
+            Method: Straight-Line Depreciation
+          </span>
         </div>
+        <table className="w-full text-xs border border-slate-300 border-collapse">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-300 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <th className="py-2 px-3 w-10">Step</th>
+              <th className="py-2 px-3">Component</th>
+              <th className="py-2 px-3">Formula / Basis</th>
+              <th className="py-2 px-3 text-right">Computed Value (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {steps.map((row) => (
+              <tr
+                key={row.step}
+                className={
+                  row.highlight
+                    ? 'border-b border-slate-300 bg-sky-50/80 font-semibold text-slate-900'
+                    : 'border-b border-slate-200 last:border-b-0 text-slate-700'
+                }
+              >
+                <td className="py-1.5 px-3 text-slate-500">{row.step}</td>
+                <td className="py-1.5 px-3 text-slate-900">{row.item}</td>
+                <td className="py-1.5 px-3 text-[11px] text-slate-600">{row.formula}</td>
+                <td className="py-1.5 px-3 text-right tabular-nums text-slate-900">
+                  {row.amount}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {/* Land vs Building Share % Composition Bar */}
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/50 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700 mb-2">
+        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-700 mb-1.5">
             <span>Asset Value Composition (Land vs. Depreciated Building)</span>
             <span className="tabular-nums text-slate-600">
               Land {landSharePct.toFixed(1)}% · Building {buildingSharePct.toFixed(1)}%
             </span>
           </div>
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div
-              className="bg-slate-900 h-full transition-all"
+              className="bg-slate-900 h-full"
               style={{ width: `${landSharePct}%` }}
               title={`Land Share: ${landSharePct.toFixed(1)}%`}
             />
             {buildingSharePct > 0 ? (
               <div
-                className="bg-sky-700 h-full transition-all"
+                className="bg-sky-700 h-full"
                 style={{ width: `${buildingSharePct}%` }}
                 title={`Building Share: ${buildingSharePct.toFixed(1)}%`}
               />
             ) : null}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
+          <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-slate-900" />
               Land Value: <strong className="text-slate-800">{formatINR(val.land_value)}</strong> (
@@ -300,44 +325,44 @@ export function ReportView({ data }: ReportViewProps) {
         </div>
       </section>
 
-      {/* Section 4: Valuation Summary Box */}
-      <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-3">
+      {/* Section 4: Valuation Summary Certificate */}
+      <section className="mt-4 print-avoid-break">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2.5">
           4. Valuation Summary Certificate
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-lg border-2 border-slate-900 bg-slate-50/70 p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-700">
-              Fair Market Value
+          <div className="rounded-lg border-2 border-slate-900 bg-slate-50/70 p-3.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-700">
+              Fair Market Value (FMV)
             </div>
-            <div className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
               {formatINR(val.fmv)}
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-600">
+            <div className="mt-1 text-[10px] leading-snug text-slate-600">
               {amountInWords(val.fmv)}
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+          <div className="rounded-lg border border-slate-300 bg-white p-3.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
               Realisable Value ({val.realisable_pct}%)
             </div>
-            <div className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
               {formatINR(val.realisable_value)}
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-600">
+            <div className="mt-1 text-[10px] leading-snug text-slate-600">
               {amountInWords(val.realisable_value)}
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+          <div className="rounded-lg border border-slate-300 bg-white p-3.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
               Distress Value ({val.distress_pct}%)
             </div>
-            <div className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+            <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
               {formatINR(val.distress_value)}
             </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-600">
+            <div className="mt-1 text-[10px] leading-snug text-slate-600">
               {amountInWords(val.distress_value)}
             </div>
           </div>
@@ -345,40 +370,57 @@ export function ReportView({ data }: ReportViewProps) {
       </section>
 
       {/* Section 5: Remarks */}
-      <section className="mt-6 print-avoid-break">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5 mb-2">
-          5. Valuer Remarks
+      <section className="mt-4 print-avoid-break">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-1.5">
+          5. Valuer Observations &amp; Remarks
         </h2>
-        <p className="text-sm text-slate-700 leading-relaxed">
+        <p className="text-xs text-slate-700 leading-relaxed rounded border border-slate-200 bg-slate-50/40 px-3 py-2">
           {data.remarks ||
             'Property inspected visually; marketability and physical condition assessed for the stated valuation purpose.'}
         </p>
       </section>
 
-      {/* Signature Block */}
-      <section className="mt-10 pt-6 border-t border-slate-200 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between print-avoid-break">
-        <div className="text-xs text-slate-500 space-y-1">
-          <div>
-            <span className="font-semibold text-slate-700">Prepared by:</span>{' '}
-            {data.assigned_to || 'Authorised Valuer'}
-          </div>
-          <div>
-            <span className="font-semibold text-slate-700">Date:</span>{' '}
-            {formatDate(val.calculated_at)}
-          </div>
-        </div>
+      {/* Declaration, Seal & Signature Block */}
+      <section className="mt-6 pt-4 border-t border-slate-300 print-avoid-break">
+        <p className="text-[10px] text-slate-600 leading-relaxed mb-4">
+          <strong className="text-slate-800">Declaration:</strong> The undersigned certifies that
+          the subject property was physically inspected and the values reported above represent our
+          unbiased technical estimate as on the date of valuation.
+        </p>
 
-        <div className="text-left sm:text-right">
-          <div className="h-12 w-48 sm:ml-auto border-b border-slate-400" />
-          <div className="mt-1.5 text-sm font-semibold text-slate-900">
-            Valuer&apos;s Signature
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="text-xs text-slate-600 space-y-1">
+            <div>
+              <span className="font-semibold text-slate-800">Inspecting Valuer:</span>{' '}
+              {data.assigned_to || 'Authorised Valuer'}
+            </div>
+            <div>
+              <span className="font-semibold text-slate-800">Date of Issue:</span>{' '}
+              {formatDate(val.calculated_at)}
+            </div>
+            <div>
+              <span className="font-semibold text-slate-800">Place:</span>{' '}
+              {prop.city || 'Rajasthan'}
+            </div>
           </div>
-          <div className="text-xs text-slate-500">Anirudh Const. and Consultants</div>
+
+          <div className="flex items-end gap-5">
+            <div className="hidden sm:flex h-16 w-28 items-center justify-center rounded border border-dashed border-slate-300 text-[10px] uppercase tracking-wider text-slate-400">
+              Firm Seal
+            </div>
+            <div className="text-left sm:text-right">
+              <div className="h-12 w-48 sm:ml-auto border-b border-slate-500" />
+              <div className="mt-1 text-xs font-bold text-slate-900">
+                Authorised Valuer&apos;s Signature
+              </div>
+              <div className="text-[11px] text-slate-600">Anirudh Const. and Consultants</div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Disclaimer Footer */}
-      <footer className="mt-8 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500">
+      <footer className="mt-5 border-t border-slate-200 pt-2.5 text-[10px] leading-relaxed text-slate-500">
         Disclaimer: This valuation report has been prepared solely for the stated purpose of{' '}
         {data.purpose.toLowerCase()} based on visual site inspection and client-furnished
         particulars. Legal title verification, statutory clearances, and hidden structural defects

@@ -11,6 +11,7 @@ from app.schemas import (
     CaseListItem,
     CaseStatus,
     LocalityBenchmarkResponse,
+    LocalityRateItem,
     SummaryResponse,
 )
 from app.valuation import calculate_valuation
@@ -283,3 +284,59 @@ def get_locality_benchmark(db: Session, locality: str) -> LocalityBenchmarkRespo
         else 0.0,
         avg_rate_per_sqft=round(sum(built_rates) / len(built_rates), 2) if built_rates else 0.0,
     )
+
+
+def list_locality_rates(
+    db: Session,
+    search: str | None = None,
+) -> list[LocalityRateItem]:
+    """Aggregate land and construction rate benchmarks grouped by (locality, city)."""
+    stmt = (
+        select(Case)
+        .options(joinedload(Case.property), joinedload(Case.valuation))
+        .join(Case.property)
+        .join(Case.valuation)
+    )
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Property.locality.ilike(term),
+                Property.city.ilike(term),
+            )
+        )
+
+    cases = db.scalars(stmt).unique().all()
+    buckets: dict[tuple[str, str], list[Case]] = {}
+    for c in cases:
+        key = (c.property.locality.strip(), (c.property.city or "").strip())
+        buckets.setdefault(key, []).append(c)
+
+    items: list[LocalityRateItem] = []
+    for (locality, city), group in buckets.items():
+        land_rates = [c.valuation.land_rate for c in group if c.valuation.land_rate > 0]
+        constr_rates = [
+            c.valuation.construction_rate for c in group if c.valuation.construction_rate > 0
+        ]
+        built_rates = [c.valuation.rate_per_sqft for c in group if c.valuation.rate_per_sqft > 0]
+        latest = max(c.updated_at for c in group)
+        items.append(
+            LocalityRateItem(
+                locality=locality,
+                city=city,
+                case_count=len(group),
+                avg_land_rate=round(sum(land_rates) / len(land_rates), 2) if land_rates else 0.0,
+                min_land_rate=round(min(land_rates), 2) if land_rates else 0.0,
+                max_land_rate=round(max(land_rates), 2) if land_rates else 0.0,
+                avg_construction_rate=round(sum(constr_rates) / len(constr_rates), 2)
+                if constr_rates
+                else 0.0,
+                avg_rate_per_sqft=round(sum(built_rates) / len(built_rates), 2)
+                if built_rates
+                else 0.0,
+                latest_updated=latest,
+            )
+        )
+
+    items.sort(key=lambda item: (-item.case_count, item.city.lower(), item.locality.lower()))
+    return items

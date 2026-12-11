@@ -1,3 +1,4 @@
+import { clearStoredAuth, getStoredToken } from './auth'
 import type {
   CalculateRequest,
   CalculateResponse,
@@ -6,8 +7,17 @@ import type {
   CasePayload,
   CaseStatus,
   LocalityBenchmarkResponse,
+  LocalityRateItem,
   SummaryResponse,
+  TokenResponse,
+  UserOut,
 } from './types'
+
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '')
+
+export function buildApiUrl(path: string): string {
+  return `${API_BASE}${path}`
+}
 
 export class ApiError extends Error {
   status: number
@@ -19,13 +29,31 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options?.headers ?? {}),
-    },
-    ...options,
-  })
+  const token = getStoredToken()
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((options?.headers as Record<string, string> | undefined) ?? {}),
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  let res: Response
+  try {
+    res = await fetch(buildApiUrl(path), {
+      ...options,
+      headers,
+    })
+  } catch {
+    throw new ApiError(
+      'Unable to reach the server. If hosted on a free instance, it may be waking up—please retry in a few seconds.',
+      0,
+    )
+  }
+
+  if (res.status === 401 && !path.startsWith('/api/auth/login')) {
+    clearStoredAuth()
+  }
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`
@@ -50,6 +78,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  login: (username: string, password: string): Promise<TokenResponse> => {
+    return request<TokenResponse>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    })
+  },
+
+  me: (): Promise<UserOut> => {
+    return request<UserOut>('/api/auth/me')
+  },
+
   listCases: (params?: { search?: string; status?: string }): Promise<CaseListItem[]> => {
     const query = new URLSearchParams()
     if (params?.search?.trim()) query.set('search', params.search.trim())
@@ -103,6 +142,13 @@ export const api = {
   getLocalityBenchmark: (locality: string): Promise<LocalityBenchmarkResponse> => {
     const query = new URLSearchParams({ locality: locality.trim() })
     return request<LocalityBenchmarkResponse>(`/api/benchmarks?${query.toString()}`)
+  },
+
+  listLocalityRates: (search?: string): Promise<LocalityRateItem[]> => {
+    const query = new URLSearchParams()
+    if (search?.trim()) query.set('search', search.trim())
+    const qs = query.toString()
+    return request<LocalityRateItem[]>(`/api/rates${qs ? `?${qs}` : ''}`)
   },
 
   seedDemoData: (reset = false): Promise<{ seeded: number; message: string }> => {

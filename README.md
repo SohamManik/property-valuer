@@ -25,7 +25,9 @@ Property Valuer is a full-stack local web application for managing property valu
 
 ## Key Features
 
-- **Case Management Dashboard:** Create, view, edit, search (by case number, client, or locality), filter by status, and delete valuation cases with cascading database cleanup.
+- **Case Management Dashboard:** Create, view, edit, search (by case number, client, or locality), filter by status, paginate (10/page), and delete valuation cases with cascading database cleanup.
+- **Valuer Portal Sign-In (JWT):** Protected API routes and `/login` portal using `bcrypt` password hashing and `PyJWT` access tokens.
+- **Locality Rate Directory (`/rates`):** Aggregates average, min, and max Land Rate (`₹ / sq ft`), Construction Rate (`₹ / sq ft`), and Composite Rate grouped by locality and city.
 - **Portfolio Summary & Chart:** Live KPI cards showing Total Cases, Portfolio FMV (`₹`), Mean Rate per sq ft, Pending Cases, and a workflow status chart.
 - **Pure Python Valuation Engine:** All financial calculations run on the backend (`backend/app/valuation.py`), separated from database and HTTP code and covered by unit tests.
 - **Live Debounced Valuation Preview:** Form updates compute Land Value, Replacement Cost, Straight-Line Depreciation (capped at residual floor), Building Value, FMV, Realisable Value, and Distress Value as you type.
@@ -39,7 +41,7 @@ Property Valuer is a full-stack local web application for managing property valu
 
 | Layer | Technologies |
 |---|---|
-| **Backend** | Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.x, SQLite (`backend/valudesk.db`), Pydantic v2, Pytest, HTTPX |
+| **Backend** | Python 3.11+, FastAPI, Uvicorn, SQLAlchemy 2.x, SQLite / PostgreSQL (`psycopg[binary]`), Pydantic v2, PyJWT, bcrypt, Pytest, HTTPX |
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI, React Router, TanStack Query, React Hook Form + Zod, Recharts, Lucide Icons, Sonner |
 
 ---
@@ -144,26 +146,17 @@ npm run dev
 - Open the app in your browser at: **http://localhost:5173**
 - Vite automatically proxies all `/api/*` requests to `http://localhost:8000`.
 
+### Default Portal Login Credentials (Override via Environment Variables)
+- **Username or Email:** `valuer` or `valuer@anirudhconsultants.in`
+- **Password:** `Anirudh@2026`
+
+*(Set `DEFAULT_VALUER_USERNAME`, `DEFAULT_VALUER_EMAIL`, `DEFAULT_VALUER_PASSWORD`, and `SECRET_KEY` in `backend/.env` or Render Environment Variables for production.)*
+
 ---
 
 ## Loading Starter Cases
 
-When starting with a fresh database, click **"Load Starter Cases"** on the empty Cases page, or run:
-
-**Windows (PowerShell):**
-```powershell
-Invoke-RestMethod -Method Post "http://localhost:8000/api/seed"
-```
-
-**macOS / Linux:**
-```bash
-curl -X POST http://localhost:8000/api/seed
-```
-
-To reset the database back to the 6 starter cases at any time, pass `?reset=true`:
-```powershell
-Invoke-RestMethod -Method Post "http://localhost:8000/api/seed?reset=true"
-```
+Sign in first, then click **"Load Starter Cases"** on the empty Cases page, or call `POST /api/seed` with your Bearer token to load the 28 realistic Rajasthan valuation cases (Jaipur, Jodhpur, Udaipur, Kota, Ajmer, Bikaner, Alwar, and Sikar).
 
 ---
 
@@ -197,7 +190,9 @@ All endpoints are served under `/api` (interactive docs at `http://localhost:800
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/health` | Health check (`{"status": "ok"}`) |
+| `GET` | `/api/health` | Public health check (`{"status": "ok"}`) |
+| `POST` | `/api/auth/login` | Sign in with username/email + password and receive JWT token |
+| `GET` | `/api/auth/me` | Return authenticated valuer profile |
 | `GET` | `/api/cases?search=&status=` | List cases newest-first with optional search & status filter |
 | `POST` | `/api/cases` | Create case + property + computed valuation (`201 Created`) |
 | `GET` | `/api/cases/{id}` | Retrieve full case details |
@@ -207,7 +202,8 @@ All endpoints are served under `/api` (interactive docs at `http://localhost:800
 | `POST` | `/api/calculate` | Stateless valuation preview (does not save to DB) |
 | `GET` | `/api/summary` | Dashboard KPIs and counts by status |
 | `GET` | `/api/benchmarks?locality=` | Historical average land & construction rates by locality |
-| `POST` | `/api/seed?reset=false` | Populate 6 starter valuation cases |
+| `GET` | `/api/rates?search=` | Aggregated prevailing rates grouped by locality and city |
+| `POST` | `/api/seed?reset=false` | Populate 28 realistic Rajasthan valuation cases |
 
 ---
 
@@ -302,11 +298,25 @@ If you ever want to start with a clean SQLite database:
 ### 7. Colors or bars missing when printing to PDF
 In the browser Print dialog (**Ctrl + P** / **Print / Save as PDF**), expand **More settings** and enable **Background graphics** so table highlights and the Land vs. Building composition bar render clearly.
 
-### Switching to PostgreSQL Later
-Set the `DATABASE_URL` environment variable before starting the backend (and install `psycopg`):
-```powershell
-$env:DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/valudesk"
-```
+### Switching to PostgreSQL / Deploying on Render + Vercel
+
+#### 1. Backend + PostgreSQL on Render (`render.yaml`)
+- Create a **PostgreSQL** database on Render (or deploy directly via `render.yaml` Blueprint).
+- Create a **Web Service** on Render pointing to this repository:
+  - **Root Directory:** `backend`
+  - **Build Command:** `pip install -r requirements.txt`
+  - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+  - **Health Check Path:** `/api/health`
+  - **Environment Variables:** `PYTHON_VERSION=3.12.8`, `DATABASE_URL` (Render's Postgres URL — `postgres://` is normalized automatically to `postgresql+psycopg://`), `SECRET_KEY`, `CORS_ORIGINS` (set to your Vercel URL, e.g. `https://property-valuer.vercel.app`), `AUTO_SEED_ON_EMPTY=true`.
+
+#### 2. Frontend on Vercel (`frontend/vercel.json`)
+- Import the repository on Vercel with:
+  - **Root Directory:** `frontend`
+  - **Build Command:** `npm run build`
+  - **Output Directory:** `dist`
+  - **Environment Variable:** `VITE_API_URL=https://<your-render-service>.onrender.com` (no trailing slash).
+- `frontend/vercel.json` automatically handles SPA route refreshes (`/login`, `/rates`, `/cases/new`, `/cases/:id/report`).
+- After Vercel gives you the live URL, add it to `CORS_ORIGINS` on Render and redeploy.
 
 ---
 

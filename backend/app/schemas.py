@@ -188,3 +188,45 @@ class LocalityBenchmarkResponse(BaseModel):
     max_land_rate: float
     avg_construction_rate: float
     avg_rate_per_sqft: float
+
+
+class LocalityRateItem(BaseModel):
+    """Aggregated locality rate summary row for the Locality Rate Directory."""
+
+    locality: str
+    city: str
+    case_count: int
+    avg_land_rate: float
+    min_land_rate: float
+    max_land_rate: float
+    avg_construction_rate: float
+    avg_rate_per_sqft: float
+    latest_updated: datetime
+
+
+class LoginRequest(BaseModel):
+    """Login credentials payload (username or email + password)."""
+
+    username: str = Field(..., min_length=1, max_length=200)
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class UserOut(BaseModel):
+    """Public profile of an authenticated valuer user."""
+
+    id: int
+    username: str
+    email: str
+    full_name: str
+    is_active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TokenResponse(BaseModel):
+    """Access token and user profile returned on successful login."""
+
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut

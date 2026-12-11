@@ -1,0 +1,36 @@
+databases:
+  - name: property-valuer-db
+    plan: free
+    databaseName: property_valuer
+    user: property_valuer
+
+services:
+  - type: web
+    name: property-valuer-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: property-valuer-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: http://localhost:5173
+      - key: AUTO_SEED_ON_EMPTY
+        value: "true"
+      - key: DEFAULT_VALUER_USERNAME
+        value: valuer
+      - key: DEFAULT_VALUER_EMAIL
+        value: valuer@anirudhconsultants.in
+      - key: DEFAULT_VALUER_NAME
+        value: Er. Anirudh Sharma
+      - key: DEFAULT_VALUER_PASSWORD
+        value: Anirudh@2026

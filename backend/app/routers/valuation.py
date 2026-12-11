@@ -1,11 +1,16 @@
 """Stateless valuation calculation endpoint for live form previews."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.auth import get_current_user
 from app.schemas import CalculateRequest, CalculateResponse
 from app.valuation import calculate_valuation
 
-router = APIRouter(prefix="/api", tags=["Valuation"])
+router = APIRouter(
+    prefix="/api",
+    tags=["Valuation"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/calculate", response_model=CalculateResponse)

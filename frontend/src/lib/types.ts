@@ -201,3 +201,30 @@ export interface LocalityBenchmarkResponse {
   avg_construction_rate: number
   avg_rate_per_sqft: number
 }
+
+export interface LocalityRateItem {
+  locality: string
+  city: string
+  case_count: number
+  avg_land_rate: number
+  min_land_rate: number
+  max_land_rate: number
+  avg_construction_rate: number
+  avg_rate_per_sqft: number
+  latest_updated: string
+}
+
+export interface UserOut {
+  id: number
+  username: string
+  email: string
+  full_name: string
+  is_active: boolean
+  created_at: string
+}
+
+export interface TokenResponse {
+  access_token: string
+  token_type: string
+  user: UserOut
+}
